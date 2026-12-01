@@ -18,6 +18,9 @@ messages:
 
   started-quest: "&fStarted the &a%quest% &fquest for &a%player%&f!"
   reset-quest-for-player: "&fReset the &a%quest% &fquest for &a%player%&f!"
+  reset-quest-for-all-players: "&fReset the &a%quest% &fquest for all players!"
+  reset-all-quests-for-player: "&fReset all quests for &a%player%&f!"
+  reset-all-quests-for-all-players: "&fReset all quests for all players!"
   reset-quest: "&fReset the &a%quest% &fquest!"
   quest-not-resettable: "&cThis quest is not resettable!"
   quest-not-active: "&cYou have not started this quest!"
