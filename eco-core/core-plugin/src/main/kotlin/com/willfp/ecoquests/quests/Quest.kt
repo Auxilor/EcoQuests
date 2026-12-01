@@ -515,7 +515,7 @@ class Quest(
         // online and offline, every time a quest reset. The time is kept for
         // minutesUntilReset, which still schedules off the clock.
         ServerProfile.load().write(lastResetTimeKey, currentTimeMinutes)
-        ServerProfile.load().write(resetEpochKey, resetEpoch + 1)
+        resetForAllPlayers()
 
         // Unbind old tasks
         for (task in tasks) {
@@ -531,6 +531,10 @@ class Quest(
 
         // Save new tasks
         saveTasks()
+    }
+
+    fun resetForAllPlayers() {
+        ServerProfile.load().write(resetEpochKey, resetEpoch + 1)
     }
 
     private fun loadTasks(): List<Task>? {
