@@ -23,6 +23,8 @@ messages:
   quest-not-active: "&cYou have not started this quest!"
   cancelled-quest: "&aYou cancelled the &f%quest% &aquest!"
   exp-added: "&aAdded &f%xp% &aXP in quest &f%quest%&a, task &f%task%&a for &f%player%&a!"
+  enabled-progress-messages: "&fYou have &aenabled &ftask progress messages!"
+  disabled-progress-messages: "&fYou have &cdisabled &ftask progress messages!"
 
 no-category: "&7No Category"
 no-recent-quest: "None"
