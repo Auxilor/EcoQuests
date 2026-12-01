@@ -34,6 +34,7 @@ IDs may only contain lowercase letters, numbers, and underscores (a-z, 0-9, _). 
 | **Tasks** | The goals players complete and their XP requirements |
 | **Rewards** | What the player gets when the quest completes |
 | **Quest start** | When and how the quest begins |
+| **Gain XP display** | Optional progress messages for this quest's tasks |
 | **GUI** | How the quest appears in the `/quests` menu |
 
 ```yaml
@@ -74,6 +75,11 @@ start-conditions: # Conditions that auto-start the quest when met
     args:
       world: world_nether
 auto-start: true # Start automatically when conditions are met; if false, only /ecoquests start works
+
+# === Gain XP display: optional progress messages for this quest's tasks ===
+gain-xp:
+  boss-bar:
+    enabled: true
 
 # === GUI: how the quest appears in /quests ===
 gui:
@@ -195,6 +201,16 @@ start-conditions: # When all are met, the quest auto-starts (if auto-start is tr
       world: world_nether
 # If gui.always is true, unmet start-conditions show as not-met lines on the GUI icon
 auto-start: true # If false, the quest can only be started with /ecoquests start
+```
+
+### Gain XP display
+
+Overrides the `tasks.gain-xp` messages in [config.yml](plugin-config) for every task in this quest, key by key. A task's own `gain-xp` section wins over this one. See [How to make a task](how-to-make-a-task) for the parts and placeholders.
+
+```yaml
+gain-xp: # Optional.
+  boss-bar:
+    enabled: true
 ```
 
 ### GUI
