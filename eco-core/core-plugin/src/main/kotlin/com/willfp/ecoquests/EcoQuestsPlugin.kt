@@ -34,6 +34,7 @@ import wiki.ecohub.config.category.NativeConfigCategory
 import wiki.ecohub.core.command.EcoCommand
 import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.core.stdlib.toNiceString
+import wiki.ecohub.game.entity.runOwned
 import wiki.ecohub.provider.ExternalProviderLoader
 import wiki.ecohub.provider.metrics.EcoMetricsChart
 import wiki.ecohub.rules.condition.Conditions
@@ -111,7 +112,7 @@ class EcoQuestsPlugin : EcoPlugin() {
         val scanInterval = this.configYml.getInt("scan-interval").toLong().coerceAtLeast(1)
         this.scheduler.global().runTimer(scanInterval, scanInterval) {
             for (player in Bukkit.getOnlinePlayers()) {
-                player.runOwned { autoStartQuests(player) }
+                player.runOwned(plugin) { autoStartQuests(player) }
             }
         }
 

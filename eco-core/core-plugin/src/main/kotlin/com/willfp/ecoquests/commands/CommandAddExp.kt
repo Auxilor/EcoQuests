@@ -21,7 +21,7 @@ internal fun CommandBuilder<CommandSender>.addExpCommand() = subcommand(
         val value = args.getOrNull(TASK_ARGS)?.toDoubleOrNull()?.takeIf { it.isFinite() && it > 0.0 }
             ?: fail("invalid-exp-value")
 
-        player.runOwned {
+        player.runOwned(plugin) {
             task.gainExperience(player, value)
 
             replyWithoutPlaceholders(

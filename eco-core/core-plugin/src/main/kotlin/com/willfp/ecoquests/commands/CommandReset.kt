@@ -16,7 +16,7 @@ internal fun CommandBuilder<CommandSender>.resetCommand() = subcommand(
         val quest = quest(0)
 
         if (quest.isResettable) {
-            Bukkit.getServer().runGlobal {
+            Bukkit.getServer().runGlobal(plugin) {
                 quest.reset()
                 replyWithoutPlaceholders("reset-quest", "quest" to quest.name)
             }

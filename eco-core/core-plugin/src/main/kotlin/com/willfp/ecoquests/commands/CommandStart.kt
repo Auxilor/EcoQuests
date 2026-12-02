@@ -20,7 +20,7 @@ internal fun CommandBuilder<CommandSender>.startCommand() = subcommand(
             fail("already-started")
         }
 
-        player.runOwned {
+        player.runOwned(plugin) {
             quest.start(player)
             replyWithoutPlaceholders("started-quest", "quest" to quest.name, "player" to player.name)
         }
