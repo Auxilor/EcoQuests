@@ -8,7 +8,7 @@ internal fun CommandBuilder<CommandSender>.resetPlayerCommand() = subcommand(
     permission = "ecoquests.command.resetplayer"
 ) {
     executes {
-        val player = onlinePlayer(0)
+        val player = player(0, missingKey = "invalid-player")
         val quest = quest(1)
 
         quest.reset(player)

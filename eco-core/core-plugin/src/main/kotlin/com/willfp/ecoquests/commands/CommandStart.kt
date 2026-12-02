@@ -9,7 +9,7 @@ internal fun CommandBuilder<CommandSender>.startCommand() = subcommand(
     permission = "ecoquests.command.start"
 ) {
     executes {
-        val player = onlinePlayer(0)
+        val player = player(0, missingKey = "invalid-player")
         val quest = quest(1)
 
         if (quest.hasCompleted(player)) {

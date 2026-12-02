@@ -13,7 +13,7 @@ internal fun CommandBuilder<CommandSender>.addExpCommand() = subcommand(
     permission = "ecoquests.command.addexp"
 ) {
     executes {
-        val player = onlinePlayer(0)
+        val player = player(0, missingKey = "invalid-player")
         val quest = quest(1)
         val taskTemplate = Tasks[args.getOrNull(2)] ?: fail("invalid-task")
         val task = quest.getTask(taskTemplate) ?: fail("invalid-task")
