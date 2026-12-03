@@ -81,9 +81,11 @@ gui:
   always: false # Show even when not started
   hide-locked: false # With always, hide until start-conditions are met
   show-completed: false # Keep this quest in its slot after completion
-  item: paper # GUI icon, read via the Item Lookup System
-  started-item: writable_book # Optional. GUI icon once started, falls back to item.
-  completed-item: enchanted_book # Optional. GUI icon once completed, falls back to item.
+  item:
+    default: paper # GUI icon, read via the Item Lookup System
+    started: writable_book # Optional. GUI icon once started, falls back to default.
+    completed: enchanted_book # Optional. GUI icon once completed, falls back to default.
+  # name: "&e%quest%" # Optional. Icon name, overrides quests.icon.name in config.yml
 
   # Optional — pins this quest to an exact slot instead of auto-placing it.
   # Coordinates are absolute menu coordinates, checked against gui.quest-area.
@@ -207,9 +209,11 @@ gui:
   always: false # Show even when the player hasn't started it
   hide-locked: false # With always, hide the quest until its start-conditions are met
   show-completed: false # Keep this quest in its slot after completion
-  item: paper # GUI icon, read via the Item Lookup System
-  started-item: writable_book # Optional. GUI icon once started, falls back to item.
-  completed-item: enchanted_book # Optional. GUI icon once completed, falls back to item.
+  item:
+    default: paper # GUI icon, read via the Item Lookup System
+    started: writable_book # Optional. GUI icon once started, falls back to default.
+    completed: enchanted_book # Optional. GUI icon once completed, falls back to default.
+  # name: "&e%quest%" # Optional. Icon name, overrides quests.icon.name in config.yml
 
   # Optional — pins this quest to an exact slot instead of auto-placing it.
   # Coordinates are absolute menu coordinates, checked against gui.quest-area.
@@ -219,7 +223,11 @@ gui:
   #   column: 2
 ```
 
-`started-item` and `completed-item` change the icon as the player moves through the quest. Leave either out to keep `item` for that state. The completed icon shows in the completed-quests GUI, and in the main GUI with `show-completed`.
+`item.started` and `item.completed` change the icon as the player moves through the quest. Leave either out to keep `item.default` for that state, or set `item` to one lookup string for every state. The completed icon shows in the completed-quests GUI, and in the main GUI with `show-completed`.
+
+`name` sets the icon name for this quest, with the same placeholders as `quests.icon.name` in `config.yml`, which it overrides. Set one `name`, or `name.default`, `name.started` and `name.completed` per state (a missing state uses `name.default`). Leave it out to use `quests.icon.name`.
+
+The older `started-item` and `completed-item` keys still work.
 
 Use `hide-locked` for quest chains: give each later quest a `has_completed_quest` start condition on the one before it, and set `always` and `hide-locked` to true. Each chain then shows only the quest the player can start next.
 
