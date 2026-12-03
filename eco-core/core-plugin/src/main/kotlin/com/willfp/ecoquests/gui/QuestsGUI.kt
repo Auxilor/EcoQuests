@@ -14,6 +14,7 @@ import wiki.ecohub.modules.menus.addPageChanger
 import wiki.ecohub.modules.menus.component.ConfigButton
 import wiki.ecohub.modules.menus.component.addComponent
 import wiki.ecohub.modules.menus.component.closeButton
+import wiki.ecohub.modules.menus.getGUIRows
 import wiki.ecohub.modules.menus.menu
 import wiki.ecohub.modules.menus.menu.Menu
 import wiki.ecohub.modules.menus.page.PageChanger
@@ -75,7 +76,7 @@ object QuestsGUI {
 
         val pageChangeSound = PlayableSound.create(plugin.configYml.getSubsection("gui.page-change-sound"))
 
-        val menu = menu(plugin.configYml.getInt("gui.rows")) {
+        val menu = menu(plugin.configYml.getGUIRows("gui")) {
             setTitle(menuTitle)
 
             maxPages { questAreaComponent.getPages(it) }

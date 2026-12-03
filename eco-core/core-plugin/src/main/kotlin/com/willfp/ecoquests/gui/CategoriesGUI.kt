@@ -10,6 +10,7 @@ import wiki.ecohub.modules.menus.addCustomSlots
 import wiki.ecohub.modules.menus.component.ConfigButton
 import wiki.ecohub.modules.menus.component.addComponent
 import wiki.ecohub.modules.menus.component.closeButton
+import wiki.ecohub.modules.menus.getGUIRows
 import wiki.ecohub.modules.menus.menu
 import wiki.ecohub.modules.menus.menu.Menu
 import wiki.ecohub.modules.menus.setMask
@@ -27,7 +28,7 @@ object CategoriesGUI {
             return
         }
 
-        menu = menu(plugin.configYml.getInt("categories-gui.rows")) {
+        menu = menu(plugin.configYml.getGUIRows("categories-gui")) {
             setTitle(plugin.configYml.getFormattedString("categories-gui.title"))
 
             setMask(plugin.configYml, "categories-gui")

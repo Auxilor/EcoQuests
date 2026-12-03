@@ -10,6 +10,7 @@ import wiki.ecohub.modules.menus.addCustomSlots
 import wiki.ecohub.modules.menus.addPageChanger
 import wiki.ecohub.modules.menus.component.ConfigButton
 import wiki.ecohub.modules.menus.component.addComponent
+import wiki.ecohub.modules.menus.getGUIRows
 import wiki.ecohub.modules.menus.menu
 import wiki.ecohub.modules.menus.menu.Menu
 import wiki.ecohub.modules.menus.page.PageChanger
@@ -27,7 +28,7 @@ object PreviousQuestsGUI {
 
         val pageChangeSound = PlayableSound.create(plugin.configYml.getSubsection("completed-gui.page-change-sound"))
 
-        menu = menu(plugin.configYml.getInt("completed-gui.rows")) {
+        menu = menu(plugin.configYml.getGUIRows("completed-gui")) {
             setTitle(plugin.configYml.getFormattedString("completed-gui.title"))
 
             maxPages { questAreaComponent.getPages(it) }
