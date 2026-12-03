@@ -1,0 +1,143 @@
+# Brazilian Portuguese text for this plugin.
+#
+# Besides messages, a language file can replace text in this plugin's own configs, such as
+# GUI titles, names and lore in config.yml. Add a "configs" section, then the config file name
+# without .yml, then the same path as in that file, for example:
+#
+# configs:
+#   config:
+#     gui:
+#       title: "My title"
+#
+# A path set here always overrides the config file: change that text here, not in the config.
+# A key missing from this file falls back to english. See "How to Configure Plugin Language".
+
+messages:
+  prefix: "&#eacda3&lEcoQuests &8» &f"
+  no-permission: "&cVocê não tem permissão para fazer isso!"
+  not-player: "&cEste comando só pode ser executado por um jogador"
+  invalid-command: "&cSubcomando desconhecido!"
+  reloaded: "Recarregado em %time%ms! %quests% missões e %tasks% tarefas carregadas."
+
+  invalid-player: "&cJogador inválido!"
+  invalid-quest: "&cMissão inválida!"
+  invalid-category: "&cCategoria inválida!"
+  invalid-task: "&cTarefa inválida! Ela deve existir na missão."
+  invalid-exp-value: "&cValor de XP inválido! Deve ser um decimal (como 1.0)."
+  already-started: "&cO jogador já iniciou esta missão!"
+  started-quest-self: "&aVocê iniciou a missão &f%quest%&a!"
+  cannot-start-conditions: "&cVocê não cumpre os requisitos para iniciar esta missão!"
+  cannot-start-completed: "&cVocê já concluiu esta missão!"
+  max-active-quests: "&cVocê atingiu o número máximo de missões ativas!"
+
+  started-quest: "&fMissão &a%quest% &finiciada para &a%player%&f!"
+  reset-quest-for-player: "&fMissão &a%quest% &freiniciada para &a%player%&f!"
+  reset-quest: "&fMissão &a%quest% &freiniciada!"
+  quest-not-resettable: "&cEsta missão não pode ser reiniciada!"
+  quest-not-active: "&cVocê não iniciou esta missão!"
+  cancelled-quest: "&aVocê cancelou a missão &f%quest%&a!"
+  exp-added: "&aAdicionado &f%xp% &aXP na missão &f%quest%&a, tarefa &f%task%&a para &f%player%&a!"
+
+no-category: "&7Sem categoria"
+no-recent-quest: "Nenhuma"
+
+time-since:
+  never: "&cAinda não iniciada!"
+  started: "&7Iniciada há %time%"
+  completed: "&7Concluída há %time%"
+
+configs:
+  config:
+    gui:
+      title: "Livro de missões (Página %page%/%max_page%)"
+      category-title: "Missões de %category% (Página %page%/%max_page%)"
+      quest-info:
+        name: "&fLivro de missões"
+        lore:
+          - ""
+          - "&7Missões concluídas: &f%ecoquests_quests_completed%"
+          - "&7Missões ativas: &f%ecoquests_quests_active%"
+          - ""
+          - "&eClique para ver missões anteriores!"
+      prev-page:
+        item: arrow name:"&fPágina anterior"
+        item-inactive: gray_dye name:"&7Página anterior"
+      next-page:
+        item: arrow name:"&fPróxima página"
+        item-inactive: gray_dye name:"&7Próxima página"
+      close:
+        name: "&cFechar"
+      back:
+        item: arrow name:"&fVoltar"
+    categories-gui:
+      title: "Categorias de missões"
+      category-icon:
+        lore:
+          - ""
+          - "&7Concluídas: &f%quests_completed%&7/&f%quests_total%"
+          - "&7Ativas: &f%quests_active%"
+          - ""
+          - "&eClique para ver as missões!"
+      quest-info:
+        name: "&fLivro de missões"
+        lore:
+          - ""
+          - "&7Missões concluídas: &f%ecoquests_quests_completed%"
+          - "&7Missões ativas: &f%ecoquests_quests_active%"
+          - ""
+          - "&eClique para ver missões anteriores!"
+      close:
+        name: "&cFechar"
+      uncategorised:
+        name: "&eOutras missões"
+        lore:
+          - ""
+          - "&eClique para ver as missões!"
+        category-name: "Outras"
+    completed-gui:
+      title: "Missões concluídas (Página %page%/%max_page%)"
+      prev-page:
+        item: arrow name:"&fPágina anterior"
+        item-inactive: gray_dye name:"&7Página anterior"
+      next-page:
+        item: arrow name:"&fPróxima página"
+        item-inactive: gray_dye name:"&7Próxima página"
+      back:
+        item: arrow name:"&fVoltar"
+    quests:
+      icon:
+        lore:
+          - "%description%"
+          - ""
+          - "&fTarefas:"
+          - " %tasks%"
+          - ""
+          - "&fRecompensas:"
+          - " %rewards%"
+          - ""
+          - "%time_since%"
+        click-to-start-lore:
+          - ""
+          - "&eClique para iniciar!"
+      complete:
+        message:
+          message:
+            - "&f"
+            - " &#eacda3&lMISSÃO CONCLUÍDA: &f%quest%"
+            - "&f"
+            - " &#eacda3&lRECOMPENSAS:"
+            - "%rewards%"
+            - "&f"
+        title:
+          title: "&#eacda3&lMissão concluída!"
+      start:
+        message:
+          message:
+            - "&f"
+            - " &#eacda3&lNOVA MISSÃO: &f%quest%"
+            - "&f"
+            - " &#eacda3&lRECOMPENSAS:"
+            - "%rewards%"
+            - "&f"
+        title:
+          title: "&#eacda3&lNova missão!"

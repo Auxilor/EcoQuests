@@ -1,0 +1,143 @@
+# Polish text for this plugin.
+#
+# Besides messages, a language file can replace text in this plugin's own configs, such as
+# GUI titles, names and lore in config.yml. Add a "configs" section, then the config file name
+# without .yml, then the same path as in that file, for example:
+#
+# configs:
+#   config:
+#     gui:
+#       title: "My title"
+#
+# A path set here always overrides the config file: change that text here, not in the config.
+# A key missing from this file falls back to english. See "How to Configure Plugin Language".
+
+messages:
+  prefix: "&#eacda3&lEcoQuests &8» &f"
+  no-permission: "&cNie masz uprawnień, aby to zrobić!"
+  not-player: "&cTę komendę może wykonać tylko gracz"
+  invalid-command: "&cNieznana podkomenda!"
+  reloaded: "Przeładowano w %time%ms! Załadowano zadania: %quests% i cele: %tasks%."
+
+  invalid-player: "&cNieprawidłowy gracz!"
+  invalid-quest: "&cNieprawidłowe zadanie!"
+  invalid-category: "&cNieprawidłowa kategoria!"
+  invalid-task: "&cNieprawidłowy cel! Musi istnieć w zadaniu."
+  invalid-exp-value: "&cNieprawidłowa wartość XP! Musi być liczbą dziesiętną (np. 1.0)."
+  already-started: "&cTen gracz już rozpoczął to zadanie!"
+  started-quest-self: "&aRozpocząłeś zadanie &f%quest%&a!"
+  cannot-start-conditions: "&cNie spełniasz wymagań, aby rozpocząć to zadanie!"
+  cannot-start-completed: "&cJuż ukończyłeś to zadanie!"
+  max-active-quests: "&cOsiągnąłeś maksymalną liczbę aktywnych zadań!"
+
+  started-quest: "&fRozpoczęto zadanie &a%quest% &fdla &a%player%&f!"
+  reset-quest-for-player: "&fZresetowano zadanie &a%quest% &fdla &a%player%&f!"
+  reset-quest: "&fZresetowano zadanie &a%quest%&f!"
+  quest-not-resettable: "&cTego zadania nie można zresetować!"
+  quest-not-active: "&cNie rozpocząłeś tego zadania!"
+  cancelled-quest: "&aAnulowałeś zadanie &f%quest%&a!"
+  exp-added: "&aDodano &f%xp% &aXP w zadaniu &f%quest%&a, cel &f%task%&a, dla &f%player%&a!"
+
+no-category: "&7Brak kategorii"
+no-recent-quest: "Brak"
+
+time-since:
+  never: "&cJeszcze nie rozpoczęte!"
+  started: "&7Rozpoczęte %time% temu"
+  completed: "&7Ukończone %time% temu"
+
+configs:
+  config:
+    gui:
+      title: "Księga zadań (Strona %page%/%max_page%)"
+      category-title: "Zadania: %category% (Strona %page%/%max_page%)"
+      quest-info:
+        name: "&fKsięga zadań"
+        lore:
+          - ""
+          - "&7Ukończone zadania: &f%ecoquests_quests_completed%"
+          - "&7Aktywne zadania: &f%ecoquests_quests_active%"
+          - ""
+          - "&eKliknij, aby zobaczyć poprzednie zadania!"
+      prev-page:
+        item: arrow name:"&fPoprzednia strona"
+        item-inactive: gray_dye name:"&7Poprzednia strona"
+      next-page:
+        item: arrow name:"&fNastępna strona"
+        item-inactive: gray_dye name:"&7Następna strona"
+      close:
+        name: "&cZamknij"
+      back:
+        item: arrow name:"&fWstecz"
+    categories-gui:
+      title: "Kategorie zadań"
+      category-icon:
+        lore:
+          - ""
+          - "&7Ukończone: &f%quests_completed%&7/&f%quests_total%"
+          - "&7Aktywne: &f%quests_active%"
+          - ""
+          - "&eKliknij, aby zobaczyć zadania!"
+      quest-info:
+        name: "&fKsięga zadań"
+        lore:
+          - ""
+          - "&7Ukończone zadania: &f%ecoquests_quests_completed%"
+          - "&7Aktywne zadania: &f%ecoquests_quests_active%"
+          - ""
+          - "&eKliknij, aby zobaczyć poprzednie zadania!"
+      close:
+        name: "&cZamknij"
+      uncategorised:
+        name: "&eInne zadania"
+        lore:
+          - ""
+          - "&eKliknij, aby zobaczyć zadania!"
+        category-name: "Inne"
+    completed-gui:
+      title: "Ukończone zadania (Strona %page%/%max_page%)"
+      prev-page:
+        item: arrow name:"&fPoprzednia strona"
+        item-inactive: gray_dye name:"&7Poprzednia strona"
+      next-page:
+        item: arrow name:"&fNastępna strona"
+        item-inactive: gray_dye name:"&7Następna strona"
+      back:
+        item: arrow name:"&fWstecz"
+    quests:
+      icon:
+        lore:
+          - "%description%"
+          - ""
+          - "&fCele:"
+          - " %tasks%"
+          - ""
+          - "&fNagrody:"
+          - " %rewards%"
+          - ""
+          - "%time_since%"
+        click-to-start-lore:
+          - ""
+          - "&eKliknij, aby rozpocząć!"
+      complete:
+        message:
+          message:
+            - "&f"
+            - " &#eacda3&lZADANIE UKOŃCZONE: &f%quest%"
+            - "&f"
+            - " &#eacda3&lNAGRODY:"
+            - "%rewards%"
+            - "&f"
+        title:
+          title: "&#eacda3&lZadanie ukończone!"
+      start:
+        message:
+          message:
+            - "&f"
+            - " &#eacda3&lNOWE ZADANIE: &f%quest%"
+            - "&f"
+            - " &#eacda3&lNAGRODY:"
+            - "%rewards%"
+            - "&f"
+        title:
+          title: "&#eacda3&lNowe zadanie!"

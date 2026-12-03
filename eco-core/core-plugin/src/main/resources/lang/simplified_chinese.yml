@@ -1,0 +1,143 @@
+# Simplified Chinese text for this plugin.
+#
+# Besides messages, a language file can replace text in this plugin's own configs, such as
+# GUI titles, names and lore in config.yml. Add a "configs" section, then the config file name
+# without .yml, then the same path as in that file, for example:
+#
+# configs:
+#   config:
+#     gui:
+#       title: "My title"
+#
+# A path set here always overrides the config file: change that text here, not in the config.
+# A key missing from this file falls back to english. See "How to Configure Plugin Language".
+
+messages:
+  prefix: "&#eacda3&lEcoQuests &8» &f"
+  no-permission: "&c你没有权限执行此操作！"
+  not-player: "&c此命令只能由玩家执行"
+  invalid-command: "&c未知的子命令！"
+  reloaded: "重载完成，用时 %time%ms！已加载 %quests% 个任务和 %tasks% 个目标。"
+
+  invalid-player: "&c无效的玩家！"
+  invalid-quest: "&c无效的任务！"
+  invalid-category: "&c无效的分类！"
+  invalid-task: "&c无效的目标！该目标必须存在于任务中。"
+  invalid-exp-value: "&c无效的经验值！必须是小数（例如 1.0）。"
+  already-started: "&c该玩家已经开始了这个任务！"
+  started-quest-self: "&a你开始了任务 &f%quest%&a！"
+  cannot-start-conditions: "&c你不满足开始此任务的条件！"
+  cannot-start-completed: "&c你已经完成了这个任务！"
+  max-active-quests: "&c你的进行中任务已达到上限！"
+
+  started-quest: "&f已为 &a%player%&f 开始任务 &a%quest%&f！"
+  reset-quest-for-player: "&f已为 &a%player%&f 重置任务 &a%quest%&f！"
+  reset-quest: "&f已重置任务 &a%quest%&f！"
+  quest-not-resettable: "&c此任务无法重置！"
+  quest-not-active: "&c你还没有开始这个任务！"
+  cancelled-quest: "&a你取消了任务 &f%quest%&a！"
+  exp-added: "&a已为 &f%player%&a 在任务 &f%quest%&a 的目标 &f%task%&a 中添加 &f%xp% &a经验！"
+
+no-category: "&7无分类"
+no-recent-quest: "无"
+
+time-since:
+  never: "&c尚未开始！"
+  started: "&7%time%前开始"
+  completed: "&7%time%前完成"
+
+configs:
+  config:
+    gui:
+      title: "任务书（第 %page%/%max_page% 页）"
+      category-title: "%category%任务（第 %page%/%max_page% 页）"
+      quest-info:
+        name: "&f任务书"
+        lore:
+          - ""
+          - "&7已完成任务：&f%ecoquests_quests_completed%"
+          - "&7进行中任务：&f%ecoquests_quests_active%"
+          - ""
+          - "&e点击查看过往任务！"
+      prev-page:
+        item: arrow name:"&f上一页"
+        item-inactive: gray_dye name:"&7上一页"
+      next-page:
+        item: arrow name:"&f下一页"
+        item-inactive: gray_dye name:"&7下一页"
+      close:
+        name: "&c关闭"
+      back:
+        item: arrow name:"&f返回"
+    categories-gui:
+      title: "任务分类"
+      category-icon:
+        lore:
+          - ""
+          - "&7已完成：&f%quests_completed%&7/&f%quests_total%"
+          - "&7进行中：&f%quests_active%"
+          - ""
+          - "&e点击查看任务！"
+      quest-info:
+        name: "&f任务书"
+        lore:
+          - ""
+          - "&7已完成任务：&f%ecoquests_quests_completed%"
+          - "&7进行中任务：&f%ecoquests_quests_active%"
+          - ""
+          - "&e点击查看过往任务！"
+      close:
+        name: "&c关闭"
+      uncategorised:
+        name: "&e其他任务"
+        lore:
+          - ""
+          - "&e点击查看任务！"
+        category-name: "其他"
+    completed-gui:
+      title: "已完成任务（第 %page%/%max_page% 页）"
+      prev-page:
+        item: arrow name:"&f上一页"
+        item-inactive: gray_dye name:"&7上一页"
+      next-page:
+        item: arrow name:"&f下一页"
+        item-inactive: gray_dye name:"&7下一页"
+      back:
+        item: arrow name:"&f返回"
+    quests:
+      icon:
+        lore:
+          - "%description%"
+          - ""
+          - "&f目标："
+          - " %tasks%"
+          - ""
+          - "&f奖励："
+          - " %rewards%"
+          - ""
+          - "%time_since%"
+        click-to-start-lore:
+          - ""
+          - "&e点击开始！"
+      complete:
+        message:
+          message:
+            - "&f"
+            - " &#eacda3&l任务完成：&f%quest%"
+            - "&f"
+            - " &#eacda3&l奖励："
+            - "%rewards%"
+            - "&f"
+        title:
+          title: "&#eacda3&l任务完成！"
+      start:
+        message:
+          message:
+            - "&f"
+            - " &#eacda3&l新任务：&f%quest%"
+            - "&f"
+            - " &#eacda3&l奖励："
+            - "%rewards%"
+            - "&f"
+        title:
+          title: "&#eacda3&l新任务！"

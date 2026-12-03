@@ -1,0 +1,143 @@
+# German text for this plugin.
+#
+# Besides messages, a language file can replace text in this plugin's own configs, such as
+# GUI titles, names and lore in config.yml. Add a "configs" section, then the config file name
+# without .yml, then the same path as in that file, for example:
+#
+# configs:
+#   config:
+#     gui:
+#       title: "My title"
+#
+# A path set here always overrides the config file: change that text here, not in the config.
+# A key missing from this file falls back to english. See "How to Configure Plugin Language".
+
+messages:
+  prefix: "&#eacda3&lEcoQuests &8» &f"
+  no-permission: "&cDazu hast du keine Berechtigung!"
+  not-player: "&cDieser Befehl kann nur von einem Spieler ausgeführt werden"
+  invalid-command: "&cUnbekannter Unterbefehl!"
+  reloaded: "In %time%ms neu geladen! %quests% Quests und %tasks% Aufgaben geladen."
+
+  invalid-player: "&cUngültiger Spieler!"
+  invalid-quest: "&cUngültige Quest!"
+  invalid-category: "&cUngültige Kategorie!"
+  invalid-task: "&cUngültige Aufgabe! Sie muss in der Quest existieren."
+  invalid-exp-value: "&cUngültiger XP-Wert! Er muss eine Dezimalzahl sein (z. B. 1.0)."
+  already-started: "&cDer Spieler hat diese Quest bereits gestartet!"
+  started-quest-self: "&aDu hast die Quest &f%quest% &agestartet!"
+  cannot-start-conditions: "&cDu erfüllst die Voraussetzungen für diese Quest nicht!"
+  cannot-start-completed: "&cDu hast diese Quest bereits abgeschlossen!"
+  max-active-quests: "&cDu hast die maximale Anzahl aktiver Quests erreicht!"
+
+  started-quest: "&fQuest &a%quest% &ffür &a%player%&f gestartet!"
+  reset-quest-for-player: "&fQuest &a%quest% &ffür &a%player%&f zurückgesetzt!"
+  reset-quest: "&fQuest &a%quest% &fzurückgesetzt!"
+  quest-not-resettable: "&cDiese Quest kann nicht zurückgesetzt werden!"
+  quest-not-active: "&cDu hast diese Quest nicht gestartet!"
+  cancelled-quest: "&aDu hast die Quest &f%quest% &aabgebrochen!"
+  exp-added: "&aFür &f%player%&a wurden &f%xp% &aXP in Quest &f%quest%&a, Aufgabe &f%task%&a hinzugefügt!"
+
+no-category: "&7Keine Kategorie"
+no-recent-quest: "Keine"
+
+time-since:
+  never: "&cNoch nicht gestartet!"
+  started: "&7Vor %time% gestartet"
+  completed: "&7Vor %time% abgeschlossen"
+
+configs:
+  config:
+    gui:
+      title: "Questbuch (Seite %page%/%max_page%)"
+      category-title: "%category%-Quests (Seite %page%/%max_page%)"
+      quest-info:
+        name: "&fQuestbuch"
+        lore:
+          - ""
+          - "&7Abgeschlossene Quests: &f%ecoquests_quests_completed%"
+          - "&7Aktive Quests: &f%ecoquests_quests_active%"
+          - ""
+          - "&eKlicke, um vergangene Quests anzusehen!"
+      prev-page:
+        item: arrow name:"&fVorherige Seite"
+        item-inactive: gray_dye name:"&7Vorherige Seite"
+      next-page:
+        item: arrow name:"&fNächste Seite"
+        item-inactive: gray_dye name:"&7Nächste Seite"
+      close:
+        name: "&cSchließen"
+      back:
+        item: arrow name:"&fZurück"
+    categories-gui:
+      title: "Quest-Kategorien"
+      category-icon:
+        lore:
+          - ""
+          - "&7Abgeschlossen: &f%quests_completed%&7/&f%quests_total%"
+          - "&7Aktiv: &f%quests_active%"
+          - ""
+          - "&eKlicke, um Quests anzusehen!"
+      quest-info:
+        name: "&fQuestbuch"
+        lore:
+          - ""
+          - "&7Abgeschlossene Quests: &f%ecoquests_quests_completed%"
+          - "&7Aktive Quests: &f%ecoquests_quests_active%"
+          - ""
+          - "&eKlicke, um vergangene Quests anzusehen!"
+      close:
+        name: "&cSchließen"
+      uncategorised:
+        name: "&eAndere Quests"
+        lore:
+          - ""
+          - "&eKlicke, um Quests anzusehen!"
+        category-name: "Andere"
+    completed-gui:
+      title: "Abgeschlossene Quests (Seite %page%/%max_page%)"
+      prev-page:
+        item: arrow name:"&fVorherige Seite"
+        item-inactive: gray_dye name:"&7Vorherige Seite"
+      next-page:
+        item: arrow name:"&fNächste Seite"
+        item-inactive: gray_dye name:"&7Nächste Seite"
+      back:
+        item: arrow name:"&fZurück"
+    quests:
+      icon:
+        lore:
+          - "%description%"
+          - ""
+          - "&fAufgaben:"
+          - " %tasks%"
+          - ""
+          - "&fBelohnungen:"
+          - " %rewards%"
+          - ""
+          - "%time_since%"
+        click-to-start-lore:
+          - ""
+          - "&eKlicke zum Starten!"
+      complete:
+        message:
+          message:
+            - "&f"
+            - " &#eacda3&lQUEST ABGESCHLOSSEN: &f%quest%"
+            - "&f"
+            - " &#eacda3&lBELOHNUNGEN:"
+            - "%rewards%"
+            - "&f"
+        title:
+          title: "&#eacda3&lQuest abgeschlossen!"
+      start:
+        message:
+          message:
+            - "&f"
+            - " &#eacda3&lNEUE QUEST: &f%quest%"
+            - "&f"
+            - " &#eacda3&lBELOHNUNGEN:"
+            - "%rewards%"
+            - "&f"
+        title:
+          title: "&#eacda3&lNeue Quest!"

@@ -1,0 +1,143 @@
+# Russian text for this plugin.
+#
+# Besides messages, a language file can replace text in this plugin's own configs, such as
+# GUI titles, names and lore in config.yml. Add a "configs" section, then the config file name
+# without .yml, then the same path as in that file, for example:
+#
+# configs:
+#   config:
+#     gui:
+#       title: "My title"
+#
+# A path set here always overrides the config file: change that text here, not in the config.
+# A key missing from this file falls back to english. See "How to Configure Plugin Language".
+
+messages:
+  prefix: "&#eacda3&lEcoQuests &8» &f"
+  no-permission: "&cУ тебя нет прав на это!"
+  not-player: "&cЭту команду может выполнить только игрок"
+  invalid-command: "&cНеизвестная подкоманда!"
+  reloaded: "Перезагружено за %time% мс! Загружено квестов: %quests%, задач: %tasks%."
+
+  invalid-player: "&cНеверный игрок!"
+  invalid-quest: "&cНеверный квест!"
+  invalid-category: "&cНеверная категория!"
+  invalid-task: "&cНеверная задача! Она должна быть в квесте."
+  invalid-exp-value: "&cНеверное значение опыта! Нужно дробное число (например, 1.0)."
+  already-started: "&cЭтот игрок уже начал этот квест!"
+  started-quest-self: "&aТы начал квест &f%quest%&a!"
+  cannot-start-conditions: "&cТы не выполняешь требования для начала этого квеста!"
+  cannot-start-completed: "&cТы уже выполнил этот квест!"
+  max-active-quests: "&cДостигнуто максимальное число активных квестов!"
+
+  started-quest: "&fКвест &a%quest% &fначат для &a%player%&f!"
+  reset-quest-for-player: "&fКвест &a%quest% &fсброшен для &a%player%&f!"
+  reset-quest: "&fКвест &a%quest% &fсброшен!"
+  quest-not-resettable: "&cЭтот квест нельзя сбросить!"
+  quest-not-active: "&cТы не начинал этот квест!"
+  cancelled-quest: "&aТы отменил квест &f%quest%&a!"
+  exp-added: "&aДобавлено &f%xp% &aопыта в квесте &f%quest%&a, задача &f%task%&a, игроку &f%player%&a!"
+
+no-category: "&7Без категории"
+no-recent-quest: "Нет"
+
+time-since:
+  never: "&cЕщё не начат!"
+  started: "&7Начат %time% назад"
+  completed: "&7Выполнен %time% назад"
+
+configs:
+  config:
+    gui:
+      title: "Книга квестов (Стр. %page%/%max_page%)"
+      category-title: "Квесты: %category% (Стр. %page%/%max_page%)"
+      quest-info:
+        name: "&fКнига квестов"
+        lore:
+          - ""
+          - "&7Выполнено квестов: &f%ecoquests_quests_completed%"
+          - "&7Активных квестов: &f%ecoquests_quests_active%"
+          - ""
+          - "&eНажми, чтобы увидеть прошлые квесты!"
+      prev-page:
+        item: arrow name:"&fПредыдущая страница"
+        item-inactive: gray_dye name:"&7Предыдущая страница"
+      next-page:
+        item: arrow name:"&fСледующая страница"
+        item-inactive: gray_dye name:"&7Следующая страница"
+      close:
+        name: "&cЗакрыть"
+      back:
+        item: arrow name:"&fНазад"
+    categories-gui:
+      title: "Категории квестов"
+      category-icon:
+        lore:
+          - ""
+          - "&7Выполнено: &f%quests_completed%&7/&f%quests_total%"
+          - "&7Активно: &f%quests_active%"
+          - ""
+          - "&eНажми, чтобы увидеть квесты!"
+      quest-info:
+        name: "&fКнига квестов"
+        lore:
+          - ""
+          - "&7Выполнено квестов: &f%ecoquests_quests_completed%"
+          - "&7Активных квестов: &f%ecoquests_quests_active%"
+          - ""
+          - "&eНажми, чтобы увидеть прошлые квесты!"
+      close:
+        name: "&cЗакрыть"
+      uncategorised:
+        name: "&eДругие квесты"
+        lore:
+          - ""
+          - "&eНажми, чтобы увидеть квесты!"
+        category-name: "Другое"
+    completed-gui:
+      title: "Выполненные квесты (Стр. %page%/%max_page%)"
+      prev-page:
+        item: arrow name:"&fПредыдущая страница"
+        item-inactive: gray_dye name:"&7Предыдущая страница"
+      next-page:
+        item: arrow name:"&fСледующая страница"
+        item-inactive: gray_dye name:"&7Следующая страница"
+      back:
+        item: arrow name:"&fНазад"
+    quests:
+      icon:
+        lore:
+          - "%description%"
+          - ""
+          - "&fЗадачи:"
+          - " %tasks%"
+          - ""
+          - "&fНаграды:"
+          - " %rewards%"
+          - ""
+          - "%time_since%"
+        click-to-start-lore:
+          - ""
+          - "&eНажми, чтобы начать!"
+      complete:
+        message:
+          message:
+            - "&f"
+            - " &#eacda3&lКВЕСТ ВЫПОЛНЕН: &f%quest%"
+            - "&f"
+            - " &#eacda3&lНАГРАДЫ:"
+            - "%rewards%"
+            - "&f"
+        title:
+          title: "&#eacda3&lКвест выполнен!"
+      start:
+        message:
+          message:
+            - "&f"
+            - " &#eacda3&lНОВЫЙ КВЕСТ: &f%quest%"
+            - "&f"
+            - " &#eacda3&lНАГРАДЫ:"
+            - "%rewards%"
+            - "&f"
+        title:
+          title: "&#eacda3&lНовый квест!"
