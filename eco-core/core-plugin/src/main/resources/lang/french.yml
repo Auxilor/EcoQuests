@@ -60,11 +60,13 @@ configs:
           - ""
           - "&eClique pour voir les quêtes passées !"
       prev-page:
-        name: "&fPage précédente"
-        item-inactive: gray_dye name:"&7Page précédente"
+        name:
+          active: "&fPage précédente"
+          inactive: "&7Page précédente"
       next-page:
-        name: "&fPage suivante"
-        item-inactive: gray_dye name:"&7Page suivante"
+        name:
+          active: "&fPage suivante"
+          inactive: "&7Page suivante"
       close:
         name: "&cFermer"
       back:
@@ -97,11 +99,13 @@ configs:
     completed-gui:
       title: "Quêtes terminées (Page %page%/%max_page%)"
       prev-page:
-        name: "&fPage précédente"
-        item-inactive: gray_dye name:"&7Page précédente"
+        name:
+          active: "&fPage précédente"
+          inactive: "&7Page précédente"
       next-page:
-        name: "&fPage suivante"
-        item-inactive: gray_dye name:"&7Page suivante"
+        name:
+          active: "&fPage suivante"
+          inactive: "&7Page suivante"
       back:
         name: "&fRetour"
     quests:

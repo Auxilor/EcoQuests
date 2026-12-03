@@ -60,11 +60,13 @@ configs:
           - ""
           - "&eClique para ver missões anteriores!"
       prev-page:
-        name: "&fPágina anterior"
-        item-inactive: gray_dye name:"&7Página anterior"
+        name:
+          active: "&fPágina anterior"
+          inactive: "&7Página anterior"
       next-page:
-        name: "&fPróxima página"
-        item-inactive: gray_dye name:"&7Próxima página"
+        name:
+          active: "&fPróxima página"
+          inactive: "&7Próxima página"
       close:
         name: "&cFechar"
       back:
@@ -97,11 +99,13 @@ configs:
     completed-gui:
       title: "Missões concluídas (Página %page%/%max_page%)"
       prev-page:
-        name: "&fPágina anterior"
-        item-inactive: gray_dye name:"&7Página anterior"
+        name:
+          active: "&fPágina anterior"
+          inactive: "&7Página anterior"
       next-page:
-        name: "&fPróxima página"
-        item-inactive: gray_dye name:"&7Próxima página"
+        name:
+          active: "&fPróxima página"
+          inactive: "&7Próxima página"
       back:
         name: "&fVoltar"
     quests:

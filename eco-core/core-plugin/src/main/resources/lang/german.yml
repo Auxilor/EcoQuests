@@ -60,11 +60,13 @@ configs:
           - ""
           - "&eKlicke, um vergangene Quests anzusehen!"
       prev-page:
-        name: "&fVorherige Seite"
-        item-inactive: gray_dye name:"&7Vorherige Seite"
+        name:
+          active: "&fVorherige Seite"
+          inactive: "&7Vorherige Seite"
       next-page:
-        name: "&fNächste Seite"
-        item-inactive: gray_dye name:"&7Nächste Seite"
+        name:
+          active: "&fNächste Seite"
+          inactive: "&7Nächste Seite"
       close:
         name: "&cSchließen"
       back:
@@ -97,11 +99,13 @@ configs:
     completed-gui:
       title: "Abgeschlossene Quests (Seite %page%/%max_page%)"
       prev-page:
-        name: "&fVorherige Seite"
-        item-inactive: gray_dye name:"&7Vorherige Seite"
+        name:
+          active: "&fVorherige Seite"
+          inactive: "&7Vorherige Seite"
       next-page:
-        name: "&fNächste Seite"
-        item-inactive: gray_dye name:"&7Nächste Seite"
+        name:
+          active: "&fNächste Seite"
+          inactive: "&7Nächste Seite"
       back:
         name: "&fZurück"
     quests:
