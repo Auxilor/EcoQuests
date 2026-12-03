@@ -42,6 +42,10 @@ import java.time.Instant
 val currentTimeMinutes: Int
     get() = (System.currentTimeMillis() / 1000 / 60).toInt()
 
+private const val GUI_STATE_DEFAULT = "default"
+private const val GUI_STATE_STARTED = "started"
+private const val GUI_STATE_COMPLETED = "completed"
+
 class Quest(
     private val plugin: EcoPlugin,
     override val id: String,
@@ -64,24 +68,50 @@ class Quest(
 
     val autoStarts = config.getBool("auto-start")
 
-    private val guiItem = Items.lookup(config.getString("gui.item")).getItem()
+    private val guiItemSection = config.getSubsectionOrNull("gui.item")
 
-    private val startedGuiItem = config.getStringOrNull("gui.started-item")
+    private val guiNameSection = config.getSubsectionOrNull("gui.name")
+
+    private val guiItem = Items.lookup(
+        guiItemSection?.getStringOrNull(GUI_STATE_DEFAULT) ?: config.getString("gui.item")
+    ).getItem()
+
+    private val startedGuiItem = (
+        guiItemSection?.getStringOrNull(GUI_STATE_STARTED) ?: config.getStringOrNull("gui.started-item")
+        )
         ?.let { Items.lookup(it).getItem() }
         ?: guiItem
 
-    private val completedGuiItem = config.getStringOrNull("gui.completed-item")
+    private val completedGuiItem = (
+        guiItemSection?.getStringOrNull(GUI_STATE_COMPLETED) ?: config.getStringOrNull("gui.completed-item")
+        )
         ?.let { Items.lookup(it).getItem() }
         ?: guiItem
 
-    private fun guiItemFor(player: Player) = when {
-        hasCompleted(player) -> completedGuiItem
-        hasStarted(player) -> startedGuiItem
+    private val guiNames = listOf(GUI_STATE_DEFAULT, GUI_STATE_STARTED, GUI_STATE_COMPLETED).associateWith { state ->
+        if (guiNameSection == null) {
+            config.getStringOrNull("gui.name")
+        } else {
+            guiNameSection.getStringOrNull(state) ?: guiNameSection.getStringOrNull(GUI_STATE_DEFAULT)
+        }
+    }
+
+    private fun guiStateFor(player: Player) = when {
+        hasCompleted(player) -> GUI_STATE_COMPLETED
+        hasStarted(player) -> GUI_STATE_STARTED
+        else -> GUI_STATE_DEFAULT
+    }
+
+    private fun guiItemFor(state: String) = when (state) {
+        GUI_STATE_COMPLETED -> completedGuiItem
+        GUI_STATE_STARTED -> startedGuiItem
         else -> guiItem
     }
 
     val slot = slot({ player, _ ->
-        guiItemFor(player).clone().modify {
+        val state = guiStateFor(player)
+
+        guiItemFor(state).clone().modify {
             addLoreLines(
                 addPlaceholdersInto(
                     plugin.configYml.getStrings("quests.icon.lore"),
@@ -107,7 +137,7 @@ class Quest(
 
             setDisplayName(
                 addPlaceholdersInto(
-                    listOf(plugin.configYml.getString("quests.icon.name")),
+                    listOf(guiNames[state] ?: plugin.configYml.getString("quests.icon.name")),
                     player
                 ).first()
             )
