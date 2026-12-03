@@ -77,7 +77,8 @@ gui:
       column: 8
 
   prev-page:
-    item: arrow name:"&fPrevious Page"
+    item: arrow
+    name: "&fPrevious Page"
     item-inactive: gray_dye name:"&7Previous Page"
     location:
       row: 6
@@ -85,7 +86,8 @@ gui:
     locations: [ ] # Optional list of row/column slots; if set, the button shows in each of them instead of row/column
 
   next-page:
-    item: arrow name:"&fNext Page"
+    item: arrow
+    name: "&fNext Page"
     item-inactive: gray_dye name:"&7Next Page"
     location:
       row: 6
@@ -109,7 +111,8 @@ gui:
   # The button that goes back to the category GUI. Only shown in a category's quests GUI
   # when categories-gui is enabled.
   back:
-    item: arrow name:"&fBack"
+    item: arrow
+    name: "&fBack"
     location:
       row: 6
       column: 1
@@ -248,7 +251,8 @@ completed-gui:
       column: 8
 
   prev-page:
-    item: arrow name:"&fPrevious Page"
+    item: arrow
+    name: "&fPrevious Page"
     item-inactive: gray_dye name:"&7Previous Page"
     location:
       row: 6
@@ -256,7 +260,8 @@ completed-gui:
     locations: [ ] # Optional list of row/column slots; if set, the button shows in each of them instead of row/column
 
   next-page:
-    item: arrow name:"&fNext Page"
+    item: arrow
+    name: "&fNext Page"
     item-inactive: gray_dye name:"&7Next Page"
     location:
       row: 6
@@ -270,7 +275,8 @@ completed-gui:
     volume: 1.0
 
   back:
-    item: arrow name:"&fBack"
+    item: arrow
+    name: "&fBack"
     location:
       row: 6
       column: 1

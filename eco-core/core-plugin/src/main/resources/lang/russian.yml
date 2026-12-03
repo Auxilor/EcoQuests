@@ -60,15 +60,15 @@ configs:
           - ""
           - "&eНажми, чтобы увидеть прошлые квесты!"
       prev-page:
-        item: arrow name:"&fПредыдущая страница"
+        name: "&fПредыдущая страница"
         item-inactive: gray_dye name:"&7Предыдущая страница"
       next-page:
-        item: arrow name:"&fСледующая страница"
+        name: "&fСледующая страница"
         item-inactive: gray_dye name:"&7Следующая страница"
       close:
         name: "&cЗакрыть"
       back:
-        item: arrow name:"&fНазад"
+        name: "&fНазад"
     categories-gui:
       title: "Категории квестов"
       category-icon:
@@ -97,13 +97,13 @@ configs:
     completed-gui:
       title: "Выполненные квесты (Стр. %page%/%max_page%)"
       prev-page:
-        item: arrow name:"&fПредыдущая страница"
+        name: "&fПредыдущая страница"
         item-inactive: gray_dye name:"&7Предыдущая страница"
       next-page:
-        item: arrow name:"&fСледующая страница"
+        name: "&fСледующая страница"
         item-inactive: gray_dye name:"&7Следующая страница"
       back:
-        item: arrow name:"&fНазад"
+        name: "&fНазад"
     quests:
       icon:
         lore:

@@ -60,15 +60,15 @@ configs:
           - ""
           - "&eKliknij, aby zobaczyć poprzednie zadania!"
       prev-page:
-        item: arrow name:"&fPoprzednia strona"
+        name: "&fPoprzednia strona"
         item-inactive: gray_dye name:"&7Poprzednia strona"
       next-page:
-        item: arrow name:"&fNastępna strona"
+        name: "&fNastępna strona"
         item-inactive: gray_dye name:"&7Następna strona"
       close:
         name: "&cZamknij"
       back:
-        item: arrow name:"&fWstecz"
+        name: "&fWstecz"
     categories-gui:
       title: "Kategorie zadań"
       category-icon:
@@ -97,13 +97,13 @@ configs:
     completed-gui:
       title: "Ukończone zadania (Strona %page%/%max_page%)"
       prev-page:
-        item: arrow name:"&fPoprzednia strona"
+        name: "&fPoprzednia strona"
         item-inactive: gray_dye name:"&7Poprzednia strona"
       next-page:
-        item: arrow name:"&fNastępna strona"
+        name: "&fNastępna strona"
         item-inactive: gray_dye name:"&7Następna strona"
       back:
-        item: arrow name:"&fWstecz"
+        name: "&fWstecz"
     quests:
       icon:
         lore:
