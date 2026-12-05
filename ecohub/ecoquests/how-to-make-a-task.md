@@ -133,7 +133,7 @@ In `gain-xp` messages:
 | `%task%` | The description of the task |
 | `%xp%` | The XP the player has for the task |
 | `%required_xp%` | The XP required to complete the task |
-| `%gained_xp%` | The XP gained in the last few seconds |
+| `%gained_xp%` | The XP gained since the last 3 second pause in gains |
 | `%percentage_progress%` | The progress through the task, as a percentage |
 
 :::tip Troubleshooting
