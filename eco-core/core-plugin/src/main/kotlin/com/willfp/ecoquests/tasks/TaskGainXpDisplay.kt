@@ -134,7 +134,7 @@ class TaskGainXpSettings(
             player.sendActionBar(config.getString("action-bar.message").format().toComponent())
         }
 
-        if (config.getBool("title.enabled")) {
+        if (config.getBool("title.enabled") && !task.quest.hasCompleted(player)) {
             player.showTitle(
                 Title.title(
                     config.getString("title.title").format().toComponent(),
