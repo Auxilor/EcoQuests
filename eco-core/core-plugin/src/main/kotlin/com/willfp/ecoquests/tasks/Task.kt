@@ -63,6 +63,15 @@ class Task(
 
     private val xpGainMethods = template.xpGainMethods.map { it.clone() }
 
+    internal val gainXpDisplay = TaskGainXpSettings(
+        mergeConfigs(
+            plugin.configYml.getSubsectionOrNull("tasks.gain-xp"),
+            quest.config.getSubsectionOrNull("gain-xp"),
+            template.config.getSubsectionOrNull("gain-xp")
+        ),
+        "task ${template.id} in quest ${quest.id}"
+    )
+
     private val accumulator = object : Accumulator {
         override fun accept(player: Player, count: Double) {
             if (!quest.hasActive(player) || plugin.isDisabledIn(player.world)) {

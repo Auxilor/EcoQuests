@@ -10,6 +10,7 @@ Every EcoQuests command and the permission node that gates it. Player commands d
 | `/quests, /quest, /q`                                | Open the main menu                                     | `ecoquests.command.quests`      |
 | `/quests <category>`                                 | Open the quests of one category                        | `ecoquests.command.quests`      |
 | `/quests cancel <quest>`                             | Cancel an active quest, resetting all progress         | `ecoquests.command.quests.cancel` |
+| `/quests toggleprogress`                             | Turn task progress messages on or off for yourself     | `ecoquests.command.quests.toggleprogress` |
 | `/ecoquests reset <quest>`                           | Reset a quest                                          | `ecoquests.command.reset`       |
 | `/ecoquests resetplayer <player> <quest>`            | Reset a quest for a player                             | `ecoquests.command.resetplayer` |
 | `/ecoquests resetplayer all <quest>`                 | Reset a quest for every player, online and offline     | `ecoquests.command.resetplayer` |

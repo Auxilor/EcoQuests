@@ -32,6 +32,7 @@ import com.willfp.ecoquests.quests.MaxActiveQuests
 import com.willfp.ecoquests.quests.QuestCompleteDisplay
 import com.willfp.ecoquests.quests.QuestStartDisplay
 import com.willfp.ecoquests.quests.Quests
+import com.willfp.ecoquests.tasks.TaskGainXpDisplay
 import com.willfp.ecoquests.tasks.Tasks
 import com.willfp.libreforge.conditions.Conditions
 import com.willfp.libreforge.effects.Effects
@@ -141,6 +142,7 @@ class EcoQuestsPlugin : LibreforgePlugin() {
         return listOf(
             QuestCompleteDisplay,
             QuestStartDisplay,
+            TaskGainXpDisplay,
             MaxActiveQuests
         )
     }

@@ -36,6 +36,7 @@ permissions:
       ecoquests.command.reload: true
       ecoquests.command.quests: true
       ecoquests.command.quests.cancel: true
+      ecoquests.command.quests.toggleprogress: true
       ecoquests.command.start: true
       ecoquests.command.reset: true
       ecoquests.command.resetplayer: true
@@ -52,6 +53,9 @@ permissions:
     default: true
   ecoquests.command.quests.cancel:
     description: Allows using /quests cancel.
+    default: true
+  ecoquests.command.quests.toggleprogress:
+    description: Allows using /quests toggleprogress.
     default: true
   ecoquests.command.start:
     description: Allows using /ecoquests start.

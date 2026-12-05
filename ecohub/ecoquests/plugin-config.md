@@ -266,6 +266,38 @@ tasks: # How a task line renders inside a quest icon
   completed: "&a&l✔ &r&f%description%" # Line shown when a task is done
   not-completed: "&c&l❌ &r&f%description%" # Line shown when a task is not done
 
+  # Ways to tell the player when they gain XP in a task. Every part is off by default.
+  # A quest or a task can override any key in its own gain-xp section. The task wins.
+  # Players can turn these off for themselves with /quests toggleprogress.
+  # Placeholders: %quest%, %task%, %xp%, %required_xp%, %gained_xp%, %percentage_progress%.
+  gain-xp:
+    message:
+      enabled: false # Send a chat message.
+      message:
+        - "&fProgress in &e%quest%&f: %task% &e+%gained_xp%"
+    action-bar:
+      enabled: false # Show an action bar.
+      message: "&e%quest% &8| &f%task% &8| &e+%gained_xp%"
+    title:
+      enabled: false # Show an on-screen title.
+      fade-in: 0.1 # Seconds.
+      stay: 1 # Seconds.
+      fade-out: 0.4 # Seconds.
+      title: ""
+      subtitle: "&f%task% &e+%gained_xp%"
+    boss-bar:
+      enabled: false # Show a boss bar filled to the task progress.
+      format: "&e%quest% &8| &f%task%"
+      color: yellow # A Bukkit BarColor.
+      style: solid # A Bukkit BarStyle.
+      duration: 2500 # Milliseconds the bar stays after the last XP gain.
+    sound:
+      enabled: false # Play the sound.
+      sound: entity_experience_orb_pickup # Sound to play.
+      pitch: 2 # Between 0.5 and 2.
+      volume: 0.1 # Volume.
+      category: player # Sound category.
+
 quests:
   icon: # How each quest renders in the GUI
     name: "&e%quest%" # The name of the icon

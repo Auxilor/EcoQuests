@@ -16,6 +16,7 @@ object CommandQuests : PluginCommand(
 ) {
     init {
         this.addSubcommand(CommandCancel)
+            .addSubcommand(CommandToggleProgress)
     }
 
     override fun getAliases(): List<String> {
