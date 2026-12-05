@@ -1,26 +1,25 @@
 package com.willfp.ecoquests.commands
 
-import com.willfp.ecoquests.quests.Quests
 import org.bukkit.entity.Player
 import wiki.ecohub.core.command.CommandBuilder
 
-internal fun CommandBuilder<Player>.cancelCommand() = subcommand(
+internal fun CommandBuilder<Player>.cancelCommand(services: CommandServices) = subcommand(
     name = "cancel",
     permission = "ecoquests.command.quests.cancel"
 ) {
     executes {
-        val quest = quest(0)
+        val quest = quest(services, 0)
 
-        if (!quest.hasActive(sender)) {
+        if (!services.progress.isActive(sender, quest)) {
             fail("quest-not-active")
         }
 
-        quest.reset(sender)
+        services.progress.reset(sender, quest)
 
         replyWithoutPlaceholders("cancelled-quest", "quest" to quest.name)
     }
 
     completes {
-        if (args.size == 1) Quests.getActiveQuests(sender).map { it.id } else emptyList()
+        if (args.size == 1) services.progress.activeQuests(sender).map { it.id } else emptyList()
     }
 }

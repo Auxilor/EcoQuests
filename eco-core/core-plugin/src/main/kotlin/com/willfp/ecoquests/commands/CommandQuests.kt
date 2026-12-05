@@ -1,26 +1,26 @@
 package com.willfp.ecoquests.commands
 
-import com.willfp.ecoquests.EcoQuestsPlugin
-import com.willfp.ecoquests.categories.Categories
-import com.willfp.ecoquests.gui.QuestsGUI
+import com.willfp.ecoquests.quests.ui.menu.QuestNavigation
 import wiki.ecohub.core.command.playerCommand
+import wiki.ecohub.core.plugin.EcoPlugin
 
-internal fun EcoQuestsPlugin.questsCommand() = playerCommand(name = "quests", permission = "ecoquests.command.quests") {
-    aliases("q", "quest")
+internal fun EcoPlugin.questsCommand(services: CommandServices, navigation: QuestNavigation) =
+    playerCommand(name = "quests", permission = "ecoquests.command.quests") {
+        aliases("q", "quest")
 
-    cancelCommand()
+        cancelCommand(services)
 
-    executes {
-        val categoryId = args.firstOrNull()
+        executes {
+            val categoryId = args.firstOrNull()
 
-        if (categoryId == null) {
-            QuestsGUI.open(sender)
-        } else {
-            QuestsGUI.open(sender, Categories[categoryId] ?: fail("invalid-category"))
+            if (categoryId == null) {
+                navigation.openQuests(sender)
+            } else {
+                navigation.openCategory(sender, services.categories.getCategory(categoryId) ?: fail("invalid-category"))
+            }
+        }
+
+        completes {
+            if (args.size == 1) services.categories.ids().toList() else emptyList()
         }
     }
-
-    completes {
-        if (args.size == 1) Categories.values().map { it.id } else emptyList()
-    }
-}

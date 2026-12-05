@@ -1,0 +1,49 @@
+package com.willfp.ecoquests.quests.service
+
+import com.willfp.ecoquests.quests.model.FixedResetSchedule
+import com.willfp.ecoquests.quests.model.minuteOf
+import com.willfp.ecoquests.quests.model.minutesUntilTimedReset
+import java.time.Clock
+
+/** When quests reset for everyone, and the resets themselves. */
+class ResetService(
+    private val server: QuestServerStore,
+    private val rotation: TaskRotationService,
+    private val clock: Clock
+) {
+    /** Minutes until [quest] next resets; [Int.MAX_VALUE] when it never does. */
+    fun minutesUntilReset(quest: Quest): Int {
+        val now = minuteOf(clock.instant())
+        val schedule = quest.resetSchedule
+
+        return if (schedule != null) {
+            (FixedResetSchedule(schedule).nextResetMinute(clock.instant()) - now)
+                .coerceAtMost(Int.MAX_VALUE.toLong())
+                .toInt()
+        } else {
+            minutesUntilTimedReset(resetTime = quest.resetTime, lastReset = server.lastResetTime(quest.keys), now = now)
+        }
+    }
+
+    /** Resets [quest] when its schedule or timer is due. */
+    fun resetIfNeeded(quest: Quest) {
+        if (quest.isResettable && isDue(quest)) {
+            reset(quest)
+        }
+    }
+
+    /**
+     * Resets [quest] for every player at once by moving to the next epoch, and picks its tasks again.
+     * Each player's own keys are rewritten when they next start it.
+     */
+    fun reset(quest: Quest) {
+        server.markReset(quest.keys, minuteOf(clock.instant()))
+        rotation.rotate(quest)
+    }
+
+    private fun isDue(quest: Quest): Boolean {
+        val schedule = quest.resetSchedule ?: return minutesUntilReset(quest) <= 0
+
+        return FixedResetSchedule(schedule).previousResetMinute(clock.instant()) > server.lastResetTime(quest.keys)
+    }
+}

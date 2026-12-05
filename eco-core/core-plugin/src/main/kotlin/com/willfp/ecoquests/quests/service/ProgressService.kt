@@ -1,0 +1,87 @@
+package com.willfp.ecoquests.quests.service
+
+import com.willfp.ecoquests.api.event.PlayerQuestCompleteEvent
+import com.willfp.ecoquests.api.event.PlayerQuestStartEvent
+import com.willfp.ecoquests.core.event.EventDispatcher
+import com.willfp.ecoquests.core.persistence.StateKeys
+import com.willfp.ecoquests.quests.model.minuteOf
+import org.bukkit.OfflinePlayer
+import org.bukkit.entity.Player
+import wiki.ecohub.game.entity.toDispatcher
+import java.time.Clock
+
+/**
+ * Players' start and completion of quests. Progress from an older reset epoch is stale, so a
+ * reset never has to clear it player by player.
+ */
+class ProgressService(
+    private val quests: QuestService,
+    private val stores: QuestStores,
+    private val rotation: TaskRotationService,
+    private val events: EventDispatcher,
+    private val clock: Clock,
+    private val onComplete: (Player, Quest) -> Unit
+) {
+    fun hasStarted(player: OfflinePlayer, quest: Quest): Boolean = isCurrent(player, quest, quest.keys.started)
+
+    fun hasCompleted(player: OfflinePlayer, quest: Quest): Boolean = isCurrent(player, quest, quest.keys.completed)
+
+    fun isActive(player: OfflinePlayer, quest: Quest): Boolean =
+        hasStarted(player, quest) && !hasCompleted(player, quest)
+
+    fun activeQuests(player: OfflinePlayer): List<Quest> = quests.getQuests().filter { isActive(player, it) }
+
+    fun completedQuests(player: OfflinePlayer): List<Quest> = quests.getQuests().filter { hasCompleted(player, it) }
+
+    /** Minutes since [player] reached [state]: a quest's `keys.started` or `keys.completed`. */
+    fun minutesSince(player: OfflinePlayer, state: StateKeys): Int =
+        minuteOf(clock.instant()) - stores.progress.timeOf(player, state)
+
+    fun isTaskCompleted(player: OfflinePlayer, task: QuestTask): Boolean =
+        hasStarted(player, task.quest) && stores.tasks.isCompleted(player, task.keys)
+
+    /** Starts [quest] for [player] with fresh tasks, unless they started or completed it already. */
+    fun start(player: Player, quest: Quest) {
+        if (hasStarted(player, quest) || hasCompleted(player, quest)) {
+            return
+        }
+
+        quest.effects.start?.trigger(player.toDispatcher())
+        stores.progress.mark(
+            player,
+            keys = quest.keys.started,
+            time = minuteOf(clock.instant()),
+            epoch = stores.server.epoch(quest.keys)
+        )
+        stores.tasks.reset(player, rotation.tasksOf(quest).map { it.keys })
+        events.dispatch(PlayerQuestStartEvent(player, quest))
+    }
+
+    /** Clears [player]'s start, completion and task progress in [quest]. */
+    fun reset(player: OfflinePlayer, quest: Quest) {
+        stores.progress.clear(player, quest.keys.started)
+        stores.progress.clear(player, quest.keys.completed)
+        stores.tasks.reset(player, rotation.tasksOf(quest).map { it.keys })
+    }
+
+    /** Completes [quest] for [player] once every task in use is complete. */
+    fun checkCompletion(player: Player, quest: Quest) {
+        val tasks = rotation.tasksOf(quest)
+
+        if (!hasCompleted(player, quest) && tasks.all { isTaskCompleted(player, it) }) {
+            stores.progress.mark(
+                player,
+                keys = quest.keys.completed,
+                time = minuteOf(clock.instant()),
+                epoch = stores.server.epoch(quest.keys)
+            )
+            quest.effects.rewards?.trigger(player.toDispatcher())
+            events.dispatch(PlayerQuestCompleteEvent(player, quest))
+            onComplete(player, quest)
+        }
+    }
+
+    private fun isCurrent(player: OfflinePlayer, quest: Quest, keys: StateKeys): Boolean =
+        stores.progress.reached(player, keys) &&
+            stores.progress.epochOf(player, keys) == stores.server.epoch(quest.keys)
+}

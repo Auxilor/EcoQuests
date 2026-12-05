@@ -1,0 +1,21 @@
+package com.willfp.ecoquests.api.event
+
+import com.willfp.ecoquests.api.quest.Quest
+import com.willfp.ecoquests.api.task.Task
+import org.bukkit.entity.Player
+import org.bukkit.event.HandlerList
+import org.bukkit.event.player.PlayerEvent
+
+/** A player reached the XP a task in a quest needs. */
+class PlayerTaskCompleteEvent(
+    who: Player,
+    override val task: Task,
+    override val quest: Quest
+) : PlayerEvent(who), TaskEvent, QuestEvent {
+    override fun getHandlers(): HandlerList = handlerList
+
+    companion object {
+        @JvmStatic
+        val handlerList = HandlerList()
+    }
+}

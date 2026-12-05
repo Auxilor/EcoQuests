@@ -1,28 +1,26 @@
 package com.willfp.ecoquests.commands
 
-import com.willfp.ecoquests.quests.Quests
-import com.willfp.ecoquests.tasks.Tasks
 import org.bukkit.command.CommandSender
 import wiki.ecohub.core.command.CommandBuilder
 import wiki.ecohub.game.entity.runOwned
 
 private const val TASK_ARGS = 3
 
-internal fun CommandBuilder<CommandSender>.addExpCommand() = subcommand(
+internal fun CommandBuilder<CommandSender>.addExpCommand(services: CommandServices) = subcommand(
     name = "addexp",
     permission = "ecoquests.command.addexp"
 ) {
     executes {
         val player = player(0, missingKey = "invalid-player")
-        val quest = quest(1)
-        val taskTemplate = Tasks[args.getOrNull(2)] ?: fail("invalid-task")
-        val task = quest.getTask(taskTemplate) ?: fail("invalid-task")
+        val quest = quest(services, 1)
+        val template = args.getOrNull(2)?.let { services.tasks.getTask(it) } ?: fail("invalid-task")
+        val task = services.rotation.taskOf(quest, template.id) ?: fail("invalid-task")
 
         val value = args.getOrNull(TASK_ARGS)?.toDoubleOrNull()?.takeIf { it.isFinite() && it > 0.0 }
             ?: fail("invalid-exp-value")
 
         player.runOwned(plugin) {
-            task.gainExperience(player, value)
+            services.taskProgress.gainExperience(player, task, value)
 
             replyWithoutPlaceholders(
                 "exp-added",
@@ -37,8 +35,10 @@ internal fun CommandBuilder<CommandSender>.addExpCommand() = subcommand(
     completes {
         when (args.size) {
             1 -> playerNames()
-            2 -> questIds()
-            TASK_ARGS -> Quests[args[1]]?.run { tasks.map { it.template.id } }.orEmpty()
+            2 -> services.quests.ids().toList()
+            TASK_ARGS -> services.quests.getQuest(args[1])
+                ?.let { quest -> services.rotation.tasksOf(quest).map { it.template.id } }
+                .orEmpty()
             else -> emptyList()
         }
     }

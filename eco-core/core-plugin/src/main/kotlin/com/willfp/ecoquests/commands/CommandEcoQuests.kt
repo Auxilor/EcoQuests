@@ -1,22 +1,21 @@
 package com.willfp.ecoquests.commands
 
-import com.willfp.ecoquests.EcoQuestsPlugin
-import com.willfp.ecoquests.quests.Quests
-import com.willfp.ecoquests.tasks.Tasks
+import com.willfp.ecoquests.quests.service.ResetService
 import wiki.ecohub.core.command.command
 import wiki.ecohub.core.command.reloadSubcommand
+import wiki.ecohub.core.plugin.EcoPlugin
 
-internal fun EcoQuestsPlugin.ecoQuestsCommand() = command(
+internal fun EcoPlugin.ecoQuestsCommand(services: CommandServices, resets: ResetService) = command(
     name = "ecoquests",
     permission = "ecoquests.command.ecoquests"
 ) {
     reloadSubcommand(
         "ecoquests.command.reload",
-        "quests" to { Quests.values().size },
-        "tasks" to { Tasks.values().size }
+        "quests" to { services.quests.getQuests().size },
+        "tasks" to { services.tasks.getTasks().size }
     )
-    startCommand()
-    resetPlayerCommand()
-    resetCommand()
-    addExpCommand()
+    startCommand(services)
+    resetPlayerCommand(services)
+    resetCommand(services, resets)
+    addExpCommand(services)
 }

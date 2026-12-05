@@ -1,5 +1,6 @@
 package com.willfp.ecoquests.commands
 
+import com.willfp.ecoquests.quests.service.ResetService
 import org.bukkit.Bukkit
 import org.bukkit.command.CommandSender
 import wiki.ecohub.core.command.CommandBuilder
@@ -8,16 +9,16 @@ import wiki.ecohub.core.platform.runGlobal
 /**
  * Resetting a quest for everyone runs on the global region.
  */
-internal fun CommandBuilder<CommandSender>.resetCommand() = subcommand(
+internal fun CommandBuilder<CommandSender>.resetCommand(services: CommandServices, resets: ResetService) = subcommand(
     name = "reset",
     permission = "ecoquests.command.reset"
 ) {
     executes {
-        val quest = quest(0)
+        val quest = quest(services, 0)
 
         if (quest.isResettable) {
             Bukkit.getServer().runGlobal(plugin) {
-                quest.reset()
+                resets.reset(quest)
                 replyWithoutPlaceholders("reset-quest", "quest" to quest.name)
             }
         } else {
@@ -26,6 +27,6 @@ internal fun CommandBuilder<CommandSender>.resetCommand() = subcommand(
     }
 
     completes {
-        if (args.size == 1) questIds() else emptyList()
+        if (args.size == 1) services.quests.ids().toList() else emptyList()
     }
 }

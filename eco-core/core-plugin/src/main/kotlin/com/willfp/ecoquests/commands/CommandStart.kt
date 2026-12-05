@@ -4,24 +4,24 @@ import org.bukkit.command.CommandSender
 import wiki.ecohub.core.command.CommandBuilder
 import wiki.ecohub.game.entity.runOwned
 
-internal fun CommandBuilder<CommandSender>.startCommand() = subcommand(
+internal fun CommandBuilder<CommandSender>.startCommand(services: CommandServices) = subcommand(
     name = "start",
     permission = "ecoquests.command.start"
 ) {
     executes {
         val player = player(0, missingKey = "invalid-player")
-        val quest = quest(1)
+        val quest = quest(services, 1)
 
-        if (quest.hasCompleted(player)) {
+        if (services.progress.hasCompleted(player, quest)) {
             fail("cannot-start-completed")
         }
 
-        if (quest.hasStarted(player)) {
+        if (services.progress.hasStarted(player, quest)) {
             fail("already-started")
         }
 
         player.runOwned(plugin) {
-            quest.start(player)
+            services.progress.start(player, quest)
             replyWithoutPlaceholders("started-quest", "quest" to quest.name, "player" to player.name)
         }
     }
@@ -29,7 +29,7 @@ internal fun CommandBuilder<CommandSender>.startCommand() = subcommand(
     completes {
         when (args.size) {
             1 -> playerNames()
-            2 -> questIds()
+            2 -> services.quests.ids().toList()
             else -> emptyList()
         }
     }

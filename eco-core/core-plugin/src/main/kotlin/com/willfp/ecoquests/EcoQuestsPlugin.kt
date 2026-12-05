@@ -1,175 +1,219 @@
 package com.willfp.ecoquests
 
-import com.willfp.ecoquests.categories.Categories
+import com.willfp.ecoquests.api.EcoQuestsApi
+import com.willfp.ecoquests.categories.integration.CategoryLoader
+import com.willfp.ecoquests.categories.integration.CategoryPlaceholders
+import com.willfp.ecoquests.categories.service.CategoryService
+import com.willfp.ecoquests.categories.service.QuestCategory
+import com.willfp.ecoquests.commands.CommandServices
 import com.willfp.ecoquests.commands.ecoQuestsCommand
 import com.willfp.ecoquests.commands.questsCommand
-import com.willfp.ecoquests.gui.PreviousQuestsGUI
-import com.willfp.ecoquests.gui.QuestsGUI
-import com.willfp.ecoquests.integrations.LuckPermsIntegration
-import com.willfp.ecoquests.libreforge.ConditionHasCompletedCategory
-import com.willfp.ecoquests.libreforge.ConditionHasCompletedQuest
-import com.willfp.ecoquests.libreforge.ConditionHasCompletedTask
-import com.willfp.ecoquests.libreforge.ConditionHasQuestActive
-import com.willfp.ecoquests.libreforge.EffectGainTaskXp
-import com.willfp.ecoquests.libreforge.EffectGiveTaskXp
-import com.willfp.ecoquests.libreforge.EffectQuestXpMultiplier
-import com.willfp.ecoquests.libreforge.EffectStartQuest
-import com.willfp.ecoquests.libreforge.FilterCategory
-import com.willfp.ecoquests.libreforge.FilterQuest
-import com.willfp.ecoquests.libreforge.FilterTask
-import com.willfp.ecoquests.libreforge.TriggerCompleteCategory
-import com.willfp.ecoquests.libreforge.TriggerCompleteQuest
-import com.willfp.ecoquests.libreforge.TriggerCompleteTask
-import com.willfp.ecoquests.libreforge.TriggerGainTaskXp
-import com.willfp.ecoquests.libreforge.TriggerStartQuest
-import com.willfp.ecoquests.quests.MaxActiveQuests
-import com.willfp.ecoquests.quests.QuestCompleteDisplay
-import com.willfp.ecoquests.quests.QuestStartDisplay
-import com.willfp.ecoquests.quests.Quests
-import com.willfp.ecoquests.tasks.Tasks
-import org.bukkit.Bukkit
+import com.willfp.ecoquests.core.api.EcoQuestsServices
+import com.willfp.ecoquests.core.error.LoadReport
+import com.willfp.ecoquests.core.event.BukkitEventDispatcher
+import com.willfp.ecoquests.core.lifecycle.LifecycleManager
+import com.willfp.ecoquests.core.persistence.QuestDataKeys
+import com.willfp.ecoquests.core.placeholders.PlaceholderRegistrar
+import com.willfp.ecoquests.core.registry.CategoryOptions
+import com.willfp.ecoquests.core.registry.ConfigDrivenRegistry
+import com.willfp.ecoquests.libreforge.LibreforgeRegistrations
+import com.willfp.ecoquests.quests.integration.AutoStartTick
+import com.willfp.ecoquests.quests.integration.LimitListener
+import com.willfp.ecoquests.quests.integration.LuckPermsIntegration
+import com.willfp.ecoquests.quests.integration.QuestLoader
+import com.willfp.ecoquests.quests.integration.QuestPlaceholders
+import com.willfp.ecoquests.quests.integration.QuestSettings
+import com.willfp.ecoquests.quests.integration.QuestTotalPlaceholders
+import com.willfp.ecoquests.quests.integration.ResetTick
+import com.willfp.ecoquests.quests.integration.TaskAccumulators
+import com.willfp.ecoquests.quests.service.CategoryProgressService
+import com.willfp.ecoquests.quests.service.LimitService
+import com.willfp.ecoquests.quests.service.ProgressService
+import com.willfp.ecoquests.quests.service.Quest
+import com.willfp.ecoquests.quests.service.QuestService
+import com.willfp.ecoquests.quests.service.QuestStores
+import com.willfp.ecoquests.quests.service.QuestTask
+import com.willfp.ecoquests.quests.service.QuestTaskFactory
+import com.willfp.ecoquests.quests.service.ResetService
+import com.willfp.ecoquests.quests.service.StartService
+import com.willfp.ecoquests.quests.service.TaskProgressService
+import com.willfp.ecoquests.quests.service.TaskRotationService
+import com.willfp.ecoquests.quests.service.VisibilityService
+import com.willfp.ecoquests.quests.ui.CategoryIcons
+import com.willfp.ecoquests.quests.ui.QuestAnnouncements
+import com.willfp.ecoquests.quests.ui.QuestIcons
+import com.willfp.ecoquests.quests.ui.QuestText
+import com.willfp.ecoquests.quests.ui.menu.CategoriesMenu
+import com.willfp.ecoquests.quests.ui.menu.CompletedQuestsMenu
+import com.willfp.ecoquests.quests.ui.menu.QuestMenus
+import com.willfp.ecoquests.quests.ui.menu.QuestNavigation
+import com.willfp.ecoquests.tasks.integration.TaskLoader
+import com.willfp.ecoquests.tasks.service.TaskService
+import com.willfp.ecoquests.tasks.service.TaskTemplate
 import org.bukkit.entity.Player
 import org.bukkit.event.Listener
+import org.bukkit.plugin.ServicePriority
 import wiki.ecohub.config.category.NativeConfigCategory
 import wiki.ecohub.core.command.EcoCommand
 import wiki.ecohub.core.plugin.EcoPlugin
-import wiki.ecohub.core.stdlib.toNiceString
-import wiki.ecohub.game.entity.runOwned
+import wiki.ecohub.game.entity.toDispatcher
+import wiki.ecohub.math.evaluateExpression
 import wiki.ecohub.provider.ExternalProviderLoader
 import wiki.ecohub.provider.metrics.EcoMetricsChart
-import wiki.ecohub.rules.condition.Conditions
-import wiki.ecohub.rules.effect.Effects
-import wiki.ecohub.rules.filter.Filters
-import wiki.ecohub.rules.trigger.Triggers
-import wiki.ecohub.ui.placeholder.type.PlayerPlaceholder
-import wiki.ecohub.ui.placeholder.type.PlayerlessPlaceholder
+import wiki.ecohub.rules.counter.Accumulator
+import wiki.ecohub.rules.holder.EmptyProvidedHolder
+import wiki.ecohub.ui.placeholder.placeholderContext
+import java.time.Clock
 
-internal lateinit var plugin: EcoQuestsPlugin
-    private set
-
+/** Composition root: wiring only. */
 class EcoQuestsPlugin : EcoPlugin() {
-    init {
-        plugin = this
+    private val report = LoadReport().apply { quiet = true }
+    private val keys = QuestDataKeys(this)
+    private val settings = QuestSettings(this)
+    private val stores = QuestStores()
+    private val clock = Clock.systemUTC()
+    private val wiring = Wiring()
+
+    private val taskRegistry = ConfigDrivenRegistry<TaskTemplate>(
+        id = "task",
+        directory = "tasks",
+        displayName = "tasks",
+        loader = TaskLoader(),
+        report = report
+    )
+    private val tasks = TaskService(taskRegistry)
+
+    private val categoryRegistry = ConfigDrivenRegistry<QuestCategory>(
+        id = "category",
+        directory = "categories",
+        displayName = "categories",
+        loader = CategoryLoader(),
+        report = report,
+        options = CategoryOptions(supportsSharing = false)
+    )
+    private val questCategories = CategoryService(categoryRegistry)
+
+    private val questRegistry = ConfigDrivenRegistry<Quest>(
+        id = "quest",
+        directory = "quests",
+        displayName = "quests",
+        loader = QuestLoader(keys, questCategories, tasks),
+        report = report,
+        options = CategoryOptions(supportsSharing = false, onBeforeReload = wiring::releaseQuests)
+    )
+    private val quests = QuestService(questRegistry)
+
+    private val rotation = TaskRotationService(
+        server = stores.server,
+        tasks = tasks,
+        factory = QuestTaskFactory(keys),
+        accumulatorFor = wiring::accumulatorFor,
+        logger = logger
+    )
+    private val progress = ProgressService(
+        quests = quests,
+        stores = stores,
+        rotation = rotation,
+        events = BukkitEventDispatcher,
+        clock = clock,
+        onComplete = wiring::onQuestCompleted
+    )
+    private val categoryProgress = CategoryProgressService(quests, progress, BukkitEventDispatcher)
+    private val taskProgress = TaskProgressService(
+        store = stores.tasks,
+        progress = progress,
+        events = BukkitEventDispatcher,
+        evaluate = { player, expression -> evaluateExpression(expression, placeholderContext(player = player)) },
+        logger = logger
+    )
+    private val accumulators = TaskAccumulators(this, progress, taskProgress)
+    private val resets = ResetService(stores.server, rotation, clock)
+    private val limits = LimitService(settings::maxActiveQuests) { progress.activeQuests(it).size }
+    private val start = StartService(quests, progress, limits) { player, quest ->
+        quest.effects.startConditions.areMet(player.toDispatcher(), EmptyProvidedHolder)
     }
+    private val visibility = VisibilityService(quests, progress, start)
+
+    private val text = QuestText(this, progress, taskProgress, rotation, resets)
+    private val navigation = Navigation()
+    private val questIcons = QuestIcons(this, settings, progress, start, text, navigation)
+    private val categoryIcons = CategoryIcons(this, categoryProgress, progress, navigation)
+    private val categoriesMenu = CategoriesMenu(this, settings, categoryIcons, navigation)
+    private val questMenus = QuestMenus(this, settings, visibility, questIcons, categoriesMenu, navigation)
+    private val completedMenu = CompletedQuestsMenu(this, visibility, questIcons, navigation)
+
+    private val commandServices = CommandServices(quests, tasks, questCategories, progress, rotation, taskProgress)
+
+    private val placeholderRegistrar = PlaceholderRegistrar(this)
+    private val lifecycle = LifecycleManager(
+        this,
+        listOf(AutoStartTick(this, start, settings), ResetTick(quests, resets))
+    )
+
+    override fun loadConfigCategories(): List<NativeConfigCategory> = listOf(
+        taskRegistry,
+        categoryRegistry,
+        questRegistry
+    )
 
     override fun handleEnable() {
-        Conditions.register(ConditionHasCompletedCategory)
-        Conditions.register(ConditionHasCompletedQuest)
-        Conditions.register(ConditionHasCompletedTask)
-        Conditions.register(ConditionHasQuestActive)
-        Effects.register(EffectGainTaskXp)
-        Effects.register(EffectGiveTaskXp)
-        Effects.register(EffectQuestXpMultiplier)
-        Effects.register(EffectStartQuest)
-        Filters.register(FilterCategory)
-        Filters.register(FilterQuest)
-        Filters.register(FilterTask)
-        Triggers.register(TriggerCompleteCategory)
-        Triggers.register(TriggerCompleteQuest)
-        Triggers.register(TriggerCompleteTask)
-        Triggers.register(TriggerGainTaskXp)
-        Triggers.register(TriggerStartQuest)
+        LibreforgeRegistrations(quests, questCategories, progress, categoryProgress, rotation, taskProgress).register()
 
-        PlayerlessPlaceholder(this, "quests_amount") {
-            Quests.values().size.toString()
-        }.register()
-
-        PlayerPlaceholder(this, "quests_completed") {
-            Quests.getCompletedQuests(it).size.toString()
-        }.register()
-
-        PlayerPlaceholder(this, "quests_percent_completed") { player ->
-            val completed = Quests.getCompletedQuests(player).size
-            val total = Quests.values().size
-            val percent = if (total == 0) 0.0 else completed.toDouble() / total.toDouble() * 100.0
-            percent.toNiceString()
-        }.register()
-
-        PlayerPlaceholder(this, "quests_active") {
-            Quests.getActiveQuests(it).size.toString()
-        }.register()
-
-        PlayerPlaceholder(this, "quests_not_resettable_quests_completed") { player ->
-            Quests.values().count { quest -> !quest.isResettable && quest.hasCompleted(player) }.toString()
-        }.register()
-
-        PlayerPlaceholder(this, "quests_resettable_quests_completed") { player ->
-            Quests.values().count { quest -> quest.isResettable && quest.hasCompleted(player) }.toString()
-        }.register()
-
-        PlayerPlaceholder(this, "recent_quest_name") { player ->
-            Quests.getActiveQuests(player).minByOrNull { quest -> quest.getTimeSinceStart(player) }?.name
-                ?: langYml.getString("no-recent-quest")
-        }.register()
+        server.servicesManager.register(
+            EcoQuestsApi::class.java,
+            EcoQuestsServices(quests, questCategories, tasks),
+            this,
+            ServicePriority.Normal
+        )
     }
 
     override fun handleReload() {
-        PreviousQuestsGUI.reload()
-        QuestsGUI.reload()
-    }
+        rotation.load(quests.getQuests())
+        questIcons.rebuild(quests.getQuests())
+        categoryIcons.rebuild(questCategories.getCategories())
+        categoriesMenu.rebuild(questCategories.getCategories(), quests.getQuests())
+        questMenus.rebuild(questCategories.getCategories(), quests.getQuests())
+        completedMenu.rebuild()
+        placeholderRegistrar.registerAll(
+            listOf(
+                QuestTotalPlaceholders(quests, progress),
+                QuestPlaceholders(quests, progress, taskProgress, rotation, resets, text),
+                CategoryPlaceholders(questCategories, categoryProgress)
+            )
+        )
+        lifecycle.restart()
 
-    override fun createTasks() {
-        val scanInterval = this.configYml.getInt("scan-interval").toLong().coerceAtLeast(1)
-        this.scheduler.global().runTimer(scanInterval, scanInterval) {
-            for (player in Bukkit.getOnlinePlayers()) {
-                player.runOwned(plugin) { autoStartQuests(player) }
-            }
+        if (!report.quiet) {
+            logger.info(report.summary())
         }
-
-        this.scheduler.global().runTimer(20, 20) {
-            for (quest in Quests.values()) {
-                quest.resetIfNeeded()
-            }
-        }
+        report.reset()
     }
 
-    private fun autoStartQuests(player: Player) {
-        if (!player.isOnline) return
-
-        val max = Quests.getMaxActiveQuests(player)
-        if (max == 0) return
-        var active = if (max == -1) 0 else Quests.getActiveQuests(player).size
-        for (quest in Quests.values()) {
-            if (max != -1 && active >= max) break
-            if (quest.shouldStart(player)) {
-                quest.start(player)
-                if (max != -1) active++
-            }
-        }
+    override fun handleAfterLoad() {
+        report.quiet = false
     }
 
-    override fun loadListeners(): List<Listener> {
-        return listOf(
-            QuestCompleteDisplay,
-            QuestStartDisplay,
-            MaxActiveQuests
-        )
+    override fun handleDisable() {
+        lifecycle.stop()
     }
 
-    override fun getExternalProviderLoaders(): List<ExternalProviderLoader> {
-        return listOf(
-            ExternalProviderLoader("LuckPerms") { LuckPermsIntegration }
-        )
-    }
+    override fun loadListeners(): List<Listener> = listOf(
+        QuestAnnouncements(this, quests, text),
+        LimitListener(limits)
+    )
 
-    override fun loadPluginCommands(): List<EcoCommand> {
-        return listOf(
-            ecoQuestsCommand(),
-            questsCommand()
-        )
-    }
+    override fun getExternalProviderLoaders(): List<ExternalProviderLoader> = listOf(
+        ExternalProviderLoader("LuckPerms") { LuckPermsIntegration(limits) }
+    )
 
-    override fun loadConfigCategories(): List<NativeConfigCategory> {
-        return listOf(
-            Tasks,
-            Categories,
-            Quests
-        )
-    }
+    override fun loadPluginCommands(): List<EcoCommand> = listOf(
+        ecoQuestsCommand(commandServices, resets),
+        questsCommand(commandServices, navigation)
+    )
 
     override fun getCustomCharts() = listOf(
-        EcoMetricsChart.SingleLine("total_quests") { Quests.values().size },
-        EcoMetricsChart.SingleLine("total_tasks") { Tasks.values().size },
+        EcoMetricsChart.SingleLine("total_quests") { quests.getQuests().size },
+        EcoMetricsChart.SingleLine("total_tasks") { tasks.getTasks().size },
         EcoMetricsChart.SimplePie("click_to_start") {
             if (configYml.getBool("click-to-start")) "enabled" else "disabled"
         },
@@ -183,4 +227,44 @@ class EcoQuestsPlugin : EcoPlugin() {
             if (configYml.getBool("use-local-storage")) "local" else "shared"
         }
     )
+
+    /** Calls into services built after the ones that need them. */
+    private inner class Wiring {
+        fun accumulatorFor(task: QuestTask): Accumulator = accumulators.accumulatorFor(task)
+
+        fun onQuestCompleted(player: Player, quest: Quest) {
+            categoryProgress.onQuestCompleted(player, quest)
+        }
+
+        fun releaseQuests() {
+            rotation.release()
+            limits.invalidateAll()
+        }
+    }
+
+    private inner class Navigation : QuestNavigation {
+        override fun openQuests(player: Player) {
+            questMenus.open(player)
+        }
+
+        override fun openCategory(player: Player, category: QuestCategory) {
+            questMenus.open(player, category)
+        }
+
+        override fun openUncategorised(player: Player) {
+            questMenus.openUncategorised(player)
+        }
+
+        override fun openCompleted(player: Player) {
+            completedMenu.open(player)
+        }
+
+        override fun reopen(player: Player) {
+            questMenus.reopen(player)
+        }
+
+        override fun invalidateLayout(player: Player) {
+            questMenus.invalidateLayout(player)
+        }
+    }
 }
