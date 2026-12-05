@@ -1,0 +1,147 @@
+# Turkish text for this plugin.
+#
+# Besides messages, a language file can replace text in this plugin's own configs, such as
+# GUI titles, names and lore in config.yml. Add a "configs" section, then the config file name
+# without .yml, then the same path as in that file, for example:
+#
+# configs:
+#   config:
+#     gui:
+#       title: "My title"
+#
+# A path set here always overrides the config file: change that text here, not in the config.
+# A key missing from this file falls back to english. See "How to Configure Plugin Language".
+
+messages:
+  prefix: "&#eacda3&lEcoQuests &8» &f"
+  no-permission: "&cBunu yapmak için iznin yok!"
+  not-player: "&cBu komut yalnızca bir oyuncu tarafından kullanılabilir"
+  invalid-command: "&cBilinmeyen alt komut!"
+  reloaded: "%time%ms içinde yeniden yüklendi! %quests% görev ve %tasks% hedef yüklendi."
+
+  invalid-player: "&cGeçersiz oyuncu!"
+  invalid-quest: "&cGeçersiz görev!"
+  invalid-category: "&cGeçersiz kategori!"
+  invalid-task: "&cGeçersiz hedef! Görevde bulunmalı."
+  invalid-exp-value: "&cGeçersiz XP değeri! Ondalıklı bir sayı olmalı (örneğin 1.0)."
+  already-started: "&cOyuncu bu göreve zaten başladı!"
+  started-quest-self: "&a&f%quest% &agörevine başladın!"
+  cannot-start-conditions: "&cBu göreve başlamak için gereksinimleri karşılamıyorsun!"
+  cannot-start-completed: "&cBu görevi zaten tamamladın!"
+  max-active-quests: "&cMaksimum aktif görev sayısına ulaştın!"
+
+  started-quest: "&f&a%player%&f için &a%quest% &fgörevi başlatıldı!"
+  reset-quest-for-player: "&f&a%player%&f için &a%quest% &fgörevi sıfırlandı!"
+  reset-quest: "&f&a%quest% &fgörevi sıfırlandı!"
+  quest-not-resettable: "&cBu görev sıfırlanamaz!"
+  quest-not-active: "&cBu göreve başlamadın!"
+  cancelled-quest: "&a&f%quest% &agörevini iptal ettin!"
+  exp-added: "&a&f%player%&a için &f%quest%&a görevinde, &f%task%&a hedefine &f%xp% &aXP eklendi!"
+
+no-category: "&7Kategori yok"
+no-recent-quest: "Yok"
+
+time-since:
+  never: "&cHenüz başlanmadı!"
+  started: "&7%time% önce başlandı"
+  completed: "&7%time% önce tamamlandı"
+
+configs:
+  config:
+    gui:
+      title: "Görev Kitabı (Sayfa %page%/%max_page%)"
+      category-title: "%category% Görevleri (Sayfa %page%/%max_page%)"
+      quest-info:
+        name: "&fGörev Kitabı"
+        lore:
+          - ""
+          - "&7Tamamlanan görevler: &f%ecoquests_quests_completed%"
+          - "&7Aktif görevler: &f%ecoquests_quests_active%"
+          - ""
+          - "&eGeçmiş görevleri görmek için tıkla!"
+      prev-page:
+        name:
+          active: "&fÖnceki Sayfa"
+          inactive: "&7Önceki Sayfa"
+      next-page:
+        name:
+          active: "&fSonraki Sayfa"
+          inactive: "&7Sonraki Sayfa"
+      close:
+        name: "&cKapat"
+      back:
+        name: "&fGeri"
+    categories-gui:
+      title: "Görev Kategorileri"
+      category-icon:
+        lore:
+          - ""
+          - "&7Tamamlanan: &f%quests_completed%&7/&f%quests_total%"
+          - "&7Aktif: &f%quests_active%"
+          - ""
+          - "&eGörevleri görmek için tıkla!"
+      quest-info:
+        name: "&fGörev Kitabı"
+        lore:
+          - ""
+          - "&7Tamamlanan görevler: &f%ecoquests_quests_completed%"
+          - "&7Aktif görevler: &f%ecoquests_quests_active%"
+          - ""
+          - "&eGeçmiş görevleri görmek için tıkla!"
+      close:
+        name: "&cKapat"
+      uncategorised:
+        name: "&eDiğer Görevler"
+        lore:
+          - ""
+          - "&eGörevleri görmek için tıkla!"
+        category-name: "Diğer"
+    completed-gui:
+      title: "Tamamlanan Görevler (Sayfa %page%/%max_page%)"
+      prev-page:
+        name:
+          active: "&fÖnceki Sayfa"
+          inactive: "&7Önceki Sayfa"
+      next-page:
+        name:
+          active: "&fSonraki Sayfa"
+          inactive: "&7Sonraki Sayfa"
+      back:
+        name: "&fGeri"
+    quests:
+      icon:
+        lore:
+          - "%description%"
+          - ""
+          - "&fHedefler:"
+          - " %tasks%"
+          - ""
+          - "&fÖdüller:"
+          - " %rewards%"
+          - ""
+          - "%time_since%"
+        click-to-start-lore:
+          - ""
+          - "&eBaşlatmak için tıkla!"
+      complete:
+        message:
+          message:
+            - "&f"
+            - " &#eacda3&lGÖREV TAMAMLANDI: &f%quest%"
+            - "&f"
+            - " &#eacda3&lÖDÜLLER:"
+            - "%rewards%"
+            - "&f"
+        title:
+          title: "&#eacda3&lGörev Tamamlandı!"
+      start:
+        message:
+          message:
+            - "&f"
+            - " &#eacda3&lYENİ GÖREV: &f%quest%"
+            - "&f"
+            - " &#eacda3&lÖDÜLLER:"
+            - "%rewards%"
+            - "&f"
+        title:
+          title: "&#eacda3&lYeni Görev!"

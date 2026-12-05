@@ -1,0 +1,47 @@
+# English text for this plugin.
+#
+# Besides messages, a language file can replace text in this plugin's own configs, such as
+# GUI titles, names and lore in config.yml. Add a "configs" section, then the config file name
+# without .yml, then the same path as in that file, for example:
+#
+# configs:
+#   config:
+#     gui:
+#       title: "My title"
+#
+# A path set here always overrides the config file: change that text here, not in the config.
+# A key missing from this file falls back to english. See "How to Configure Plugin Language".
+
+messages:
+  prefix: "&#eacda3&lEcoQuests &8» &f"
+  no-permission: "&cYou don't have permission to do this!"
+  not-player: "&cThis command must be run by a player"
+  invalid-command: "&cUnknown subcommand!"
+  reloaded: "Reloaded in %time%ms! Loaded %quests% quests and %tasks% tasks."
+
+  invalid-player: "&cInvalid player!"
+  invalid-quest: "&cInvalid quest!"
+  invalid-category: "&cInvalid category!"
+  invalid-task: "&cInvalid task! Should be exist in quest."
+  invalid-exp-value: "&cInvalid exp value! Should be a double (like 1.0)."
+  already-started: "&cThe player has already started this quest!"
+  started-quest-self: "&aYou started the &f%quest% &aquest!"
+  cannot-start-conditions: "&cYou don't meet the requirements to start this quest!"
+  cannot-start-completed: "&cYou've already completed this quest!"
+  max-active-quests: "&cYou have reached the maximum number of active quests!"
+
+  started-quest: "&fStarted the &a%quest% &fquest for &a%player%&f!"
+  reset-quest-for-player: "&fReset the &a%quest% &fquest for &a%player%&f!"
+  reset-quest: "&fReset the &a%quest% &fquest!"
+  quest-not-resettable: "&cThis quest is not resettable!"
+  quest-not-active: "&cYou have not started this quest!"
+  cancelled-quest: "&aYou cancelled the &f%quest% &aquest!"
+  exp-added: "&aAdded &f%xp% &aXP in quest &f%quest%&a, task &f%task%&a for &f%player%&a!"
+
+no-category: "&7No Category"
+no-recent-quest: "None"
+
+time-since:
+  never: "&cNot started yet!"
+  started: "&7Started %time% ago"
+  completed: "&7Completed %time% ago"

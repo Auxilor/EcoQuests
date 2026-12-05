@@ -17,10 +17,14 @@ gui:
   hide-locked: false # With always, hide the quest until its start-conditions are met
   show-completed: false # If the quest should stay in this slot after completion (instead of only showing in the completed-quests GUI)
   # The item to show in the GUI, read https://hub.auxilor.io/wiki/eco/the-item-lookup-system-the-item-lookup-system
-  item: paper
-  # Optional. The item to show once the quest is started, or completed. Both fall back to item.
-  # started-item: writable_book
-  # completed-item: enchanted_book
+  item:
+    default: paper
+    # Optional. The item to show once the quest is started, or completed. Both fall back to default.
+    # started: writable_book
+    # completed: enchanted_book
+  # Optional. The name of the GUI icon, overriding quests.icon.name in config.yml.
+  # Use one name, or name.default / name.started / name.completed per state.
+  # name: "&e%quest%"
 
   # Optional. Pins this quest to an exact slot in the /quests GUI instead of
   # letting it auto-place. Coordinates are absolute menu coordinates, and must

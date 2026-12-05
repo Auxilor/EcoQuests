@@ -12,8 +12,14 @@ Changing `use-local-storage` switches where player data is stored. Restart the s
 ## Default config.yml
 
 ```yaml
-# Even if eco is set up to use a database, you can force EcoQuests
-# to save to local storage to disable cross-server sync.
+#
+# EcoQuests
+# by Auxilor
+#
+
+# Even if eco is set up to use a database, you can
+# force EcoQuests to save to local storage to disable
+# cross-server sync.
 use-local-storage: false
 
 # Worlds that EcoQuests should be disabled in
@@ -27,9 +33,9 @@ scan-interval: 20 # How often to scan for quests auto-starting (in ticks)
 max-active-quests: -1
 
 gui:
-  title: "Quest Book (Page %page%/%max_page%)" # Title of the /quests GUI. Supports %page% and %max_page% placeholders
+  title: "Quest Book (Page %page%/%max_page%)"
 
-  rows: 6 # Number of rows in the GUI
+  rows: 6
 
   # If true, players can left-click a quest icon in this GUI to start that quest.
   click-to-start: true
@@ -38,15 +44,21 @@ gui:
   # %category% is the name of the category.
   category-title: "%category% Quests (Page %page%/%max_page%)"
 
-  # The mask fills empty GUI slots using a list of materials and a pattern.
   mask:
-    # Each pattern line is one GUI row and must be 9 long; the row count
-    # must match rows above. 0 is empty, 1 is the first material, 2 the
-    # second, and so on, up to 9.
-    materials: # Materials referenced by number in the pattern
+    # The way the mask works is by having a list of materials
+    # And then a pattern to use those materials.
+
+    # The pattern is the rows in the GUI
+    # Each line must be 9 long, and the amount of rows should be the amount of rows in the GUI
+    # A zero represents nothing
+    # A 1 represents the first material
+    # A 2 represents the second material
+    # And so on, you can add up to 9.
+
+    materials:
       - gray_stained_glass_pane
       - black_stained_glass_pane
-    pattern: # One string per row, 9 characters each
+    pattern:
       - "111101111"
       - "100000001"
       - "100000001"
@@ -54,23 +66,23 @@ gui:
       - "100000001"
       - "111111111"
 
-  quest-info: # The book icon summarising the player's quest progress
-    enabled: true # If false, hides this icon (and access to the completed-quests GUI)
-    item: writable_book # Icon material
-    name: "&fQuest Book" # Icon display name
-    lore: # Icon lore; supports placeholders
+  quest-info:
+    enabled: true # If false, the quest-info book (and access to the completed-quests GUI) is hidden
+    item: writable_book
+    name: "&fQuest Book"
+    lore:
       - ""
       - "&7Quests Completed: &f%ecoquests_quests_completed%"
       - "&7Quests Active: &f%ecoquests_quests_active%"
       - ""
       - "&eClick to view past quests!"
 
-    location: # Slot for this icon (1-indexed)
+    location:
       row: 1
       column: 5
     locations: [ ] # Optional list of row/column slots; if set, the button shows in each of them instead of row/column
 
-  quest-area: # Rectangle of slots that quest icons fill
+  quest-area:
     top-left:
       row: 2
       column: 2
@@ -78,17 +90,25 @@ gui:
       row: 5
       column: 8
 
-  prev-page: # Previous-page button
-    item: arrow name:"&fPrevious Page"
-    item-inactive: gray_dye name:"&7Previous Page"
+  prev-page:
+    item:
+      active: arrow
+      inactive: gray_dye
+    name:
+      active: "&fPrevious Page"
+      inactive: "&7Previous Page"
     location:
       row: 6
       column: 4
     locations: [ ] # Optional list of row/column slots; if set, the button shows in each of them instead of row/column
 
-  next-page: # Next-page button
-    item: arrow name:"&fNext Page"
-    item-inactive: gray_dye name:"&7Next Page"
+  next-page:
+    item:
+      active: arrow
+      inactive: gray_dye
+    name:
+      active: "&fNext Page"
+      inactive: "&7Next Page"
     location:
       row: 6
       column: 6
@@ -100,7 +120,7 @@ gui:
     pitch: 1.0
     volume: 1.0
 
-  close: # Close button
+  close:
     item: barrier
     name: "&cClose"
     location:
@@ -111,13 +131,14 @@ gui:
   # The button that goes back to the category GUI. Only shown in a category's quests GUI
   # when categories-gui is enabled.
   back:
-    item: arrow name:"&fBack"
+    item: arrow
+    name: "&fBack"
     location:
       row: 6
       column: 1
     locations: [ ] # Optional list of row/column slots; if set, the button shows in each of them instead of row/column
 
-  # Custom GUI slots; see here for a how-to: https://hub.auxilor.io/wiki/eco/pages
+  # Custom GUI slots; see here for a how-to: https://hub.auxilor.io/wiki/eco/pages#custom-gui-slots
   custom-slots: [ ]
 
 # The GUI that lists quest categories. When enabled, /quests opens this GUI first,
@@ -130,7 +151,17 @@ categories-gui:
 
   rows: 6
 
-  mask: # Same format as gui.mask
+  mask:
+    # The way the mask works is by having a list of materials
+    # And then a pattern to use those materials.
+
+    # The pattern is the rows in the GUI
+    # Each line must be 9 long, and the amount of rows should be the amount of rows in the GUI
+    # A zero represents nothing
+    # A 1 represents the first material
+    # A 2 represents the second material
+    # And so on, you can add up to 9.
+
     materials:
       - gray_stained_glass_pane
       - black_stained_glass_pane
@@ -164,7 +195,7 @@ categories-gui:
       - ""
       - "&eClick to view quests!"
 
-  quest-info: # Same format as gui.quest-info
+  quest-info:
     enabled: true
     item: writable_book
     name: "&fQuest Book"
@@ -177,15 +208,15 @@ categories-gui:
     location:
       row: 1
       column: 5
-    locations: [ ]
+    locations: [ ] # Optional list of row/column slots; if set, the button shows in each of them instead of row/column
 
-  close: # Close button
+  close:
     item: barrier
     name: "&cClose"
     location:
       row: 6
       column: 5
-    locations: [ ]
+    locations: [ ] # Optional list of row/column slots; if set, the button shows in each of them instead of row/column
 
   # The button that opens the quests with no category. Shown only when such quests exist,
   # unless enabled is set here.
@@ -199,22 +230,31 @@ categories-gui:
     location:
       row: 6
       column: 9
-    locations: [ ]
+    locations: [ ] # Optional list of row/column slots; if set, the button shows in each of them instead of row/column
 
-  # Custom GUI slots; see here for a how-to: https://hub.auxilor.io/wiki/eco/pages
+  # Custom GUI slots; see here for a how-to: https://hub.auxilor.io/wiki/eco/pages#custom-gui-slots
   custom-slots: [ ]
 
-completed-gui: # The GUI listing quests the player has finished
-  title: "Completed Quests (Page %page%/%max_page%)" # Title of the completed-quests GUI. Supports %page% and %max_page% placeholders
+completed-gui:
+  title: "Completed Quests (Page %page%/%max_page%)"
 
-  rows: 6 # Number of rows in the GUI
+  rows: 6
 
-  # Fills empty slots; same materials-and-pattern rules as above.
   mask:
-    materials: # Materials referenced by number in the pattern
+    # The way the mask works is by having a list of materials
+    # And then a pattern to use those materials.
+
+    # The pattern is the rows in the GUI
+    # Each line must be 9 long, and the amount of rows should be the amount of rows in the GUI
+    # A zero represents nothing
+    # A 1 represents the first material
+    # A 2 represents the second material
+    # And so on, you can add up to 9.
+
+    materials:
       - gray_stained_glass_pane
       - black_stained_glass_pane
-    pattern: # One string per row, 9 characters each
+    pattern:
       - "111111111"
       - "100000001"
       - "100000001"
@@ -222,7 +262,7 @@ completed-gui: # The GUI listing quests the player has finished
       - "100000001"
       - "011111111"
 
-  quest-area: # Rectangle of slots that completed-quest icons fill
+  quest-area:
     top-left:
       row: 2
       column: 2
@@ -230,17 +270,25 @@ completed-gui: # The GUI listing quests the player has finished
       row: 5
       column: 8
 
-  prev-page: # Previous-page button
-    item: arrow name:"&fPrevious Page"
-    item-inactive: gray_dye name:"&7Previous Page"
+  prev-page:
+    item:
+      active: arrow
+      inactive: gray_dye
+    name:
+      active: "&fPrevious Page"
+      inactive: "&7Previous Page"
     location:
       row: 6
       column: 4
     locations: [ ] # Optional list of row/column slots; if set, the button shows in each of them instead of row/column
 
-  next-page: # Next-page button
-    item: arrow name:"&fNext Page"
-    item-inactive: gray_dye name:"&7Next Page"
+  next-page:
+    item:
+      active: arrow
+      inactive: gray_dye
+    name:
+      active: "&fNext Page"
+      inactive: "&7Next Page"
     location:
       row: 6
       column: 6
@@ -252,29 +300,28 @@ completed-gui: # The GUI listing quests the player has finished
     pitch: 1.0
     volume: 1.0
 
-  back: # Button returning to the main quest book
-    item: arrow name:"&fBack"
+  back:
+    item: arrow
+    name: "&fBack"
     location:
       row: 6
       column: 1
     locations: [ ] # Optional list of row/column slots; if set, the button shows in each of them instead of row/column
 
-  # Custom GUI slots; see here for a how-to: https://hub.auxilor.io/wiki/eco/pages
+  # Custom GUI slots; see here for a how-to: https://hub.auxilor.io/wiki/eco/pages#custom-gui-slots
   custom-slots: [ ]
 
-tasks: # How a task line renders inside a quest icon
-  completed: "&a&l✔ &r&f%description%" # Line shown when a task is done
-  not-completed: "&c&l❌ &r&f%description%" # Line shown when a task is not done
+tasks:
+  # The line to show when a task is completed
+  completed: "&a&l✔ &r&f%description%"
+    # The line to show when a task is not completed
+  not-completed: "&c&l❌ &r&f%description%"
 
 quests:
-  icon: # How each quest renders in the GUI
+  icon:
     name: "&e%quest%" # The name of the icon
-    line-wrap: 32 # Wrap lore lines at this character width
-    # Available placeholders: %quest%, %category%, %description%, %tasks%, %rewards%,
-    # %time_since%, %time_until_reset%
-    # %category% returns the category display name, or an empty string if the quest has no category.
-    # %tasks% and %rewards% expand into multiple lines; all others are single-line.
-    lore: # Icon lore; supports quest placeholders
+    line-wrap: 32 # Lore line-wrapping
+    lore:
       - "%description%"
       - ""
       - "&fTasks:"
@@ -292,9 +339,9 @@ quests:
       - ""
       - "&eClick to start!"
 
-  complete: # What the player sees and hears when a quest completes
+  complete:
     message:
-      enabled: true # Send the chat message
+      enabled: true
       message:
         - "&f"
         - " &#eacda3&lQUEST COMPLETE: &f%quest%"
@@ -303,22 +350,30 @@ quests:
         - "%rewards%"
         - "&f"
     title:
-      enabled: true # Show the on-screen title
-      fade-in: 0.5 # Seconds
-      stay: 4 # Seconds
-      fade-out: 0.5 # Seconds
+      enabled: true
+
+      # Durations are in seconds
+      fade-in: 0.5
+      stay: 4
+      fade-out: 0.5
+
       title: "&#eacda3&lQuest Complete!"
       subtitle: "&f%quest%"
     sound:
-      enabled: true # Play the sound
-      sound: ui_toast_challenge_complete # Sound to play
-      pitch: 1.5 # Between 0.5 and 2
-      volume: 1.0 # Volume
-      category: player # Sound category
+      # If a sound should be played
+      enabled: true
+      # The sound that should be played
+      sound: ui_toast_challenge_complete
+      # Pitch between 0.5 and 2
+      pitch: 1.5
+      # The volume
+      volume: 1.0
+      # The category
+      category: player
 
-  start: # What the player sees and hears when a quest starts
+  start:
     message:
-      enabled: true # Send the chat message
+      enabled: true
       message:
         - "&f"
         - " &#eacda3&lNEW QUEST: &f%quest%"
@@ -327,18 +382,26 @@ quests:
         - "%rewards%"
         - "&f"
     title:
-      enabled: false # Show the on-screen title
-      fade-in: 0.5 # Seconds
-      stay: 4 # Seconds
-      fade-out: 0.5 # Seconds
+      enabled: false
+
+      # Durations are in seconds
+      fade-in: 0.5
+      stay: 4
+      fade-out: 0.5
+
       title: "&#eacda3&lNew Quest!"
       subtitle: "&f%quest%"
     sound:
-      enabled: true # Play the sound
-      sound: entity_player_levelup # Sound to play
-      pitch: 1.9 # Between 0.5 and 2
-      volume: 1.0 # Volume
-      category: player # Sound category
+      # If a sound should be played
+      enabled: true
+      # The sound that should be played
+      sound: entity_player_levelup
+      # Pitch between 0.5 and 2
+      pitch: 1.9
+      # The volume
+      volume: 1.0
+      # The category
+      category: player
 ```
 
 <hr/>

@@ -1,50 +1,26 @@
 package com.willfp.ecoquests.commands
 
-import com.willfp.eco.core.command.impl.PluginCommand
-import com.willfp.ecoquests.categories.Categories
-import com.willfp.ecoquests.gui.QuestsGUI
-import com.willfp.ecoquests.plugin
-import org.bukkit.command.CommandSender
-import org.bukkit.entity.Player
-import org.bukkit.util.StringUtil
+import com.willfp.ecoquests.quests.ui.menu.QuestNavigation
+import wiki.ecohub.core.command.playerCommand
+import wiki.ecohub.core.plugin.EcoPlugin
 
-object CommandQuests : PluginCommand(
-    plugin,
-    "quests",
-    "ecoquests.command.quests",
-    true
-) {
-    init {
-        this.addSubcommand(CommandCancel)
-    }
+internal fun EcoPlugin.questsCommand(services: CommandServices, navigation: QuestNavigation) =
+    playerCommand(name = "quests", permission = "ecoquests.command.quests") {
+        aliases("q", "quest")
 
-    override fun getAliases(): List<String> {
-        return listOf(
-            "q",
-            "quest"
-        )
-    }
+        cancelCommand(services)
 
-    override fun onExecute(sender: Player, args: List<String>) {
-        if (args.isEmpty()) {
-            QuestsGUI.open(sender)
-            return
+        executes {
+            val categoryId = args.firstOrNull()
+
+            if (categoryId == null) {
+                navigation.openQuests(sender)
+            } else {
+                navigation.openCategory(sender, services.categories.getCategory(categoryId) ?: fail("invalid-category"))
+            }
         }
 
-        QuestsGUI.open(sender, notifyNull(Categories[args[0]], "invalid-category"))
-    }
-
-    override fun tabComplete(sender: CommandSender, args: List<String>): List<String> {
-        val completions = mutableListOf<String>()
-
-        if (args.size == 1) {
-            StringUtil.copyPartialMatches(
-                args[0],
-                Categories.values().map { it.id },
-                completions
-            )
+        completes {
+            if (args.size == 1) services.categories.ids().toList() else emptyList()
         }
-
-        return completions
     }
-}

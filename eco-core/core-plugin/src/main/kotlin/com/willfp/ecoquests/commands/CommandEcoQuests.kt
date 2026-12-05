@@ -1,26 +1,21 @@
 package com.willfp.ecoquests.commands
 
-import com.willfp.eco.core.command.impl.PluginCommand
-import com.willfp.ecoquests.plugin
-import org.bukkit.command.CommandSender
+import com.willfp.ecoquests.quests.service.ResetService
+import wiki.ecohub.core.command.command
+import wiki.ecohub.core.command.reloadSubcommand
+import wiki.ecohub.core.plugin.EcoPlugin
 
-object CommandEcoQuests : PluginCommand(
-    plugin,
-    "ecoquests",
-    "ecoquests.command.ecoquests",
-    false
+internal fun EcoPlugin.ecoQuestsCommand(services: CommandServices, resets: ResetService) = command(
+    name = "ecoquests",
+    permission = "ecoquests.command.ecoquests"
 ) {
-    init {
-        this.addSubcommand(CommandReload)
-            .addSubcommand(CommandStart)
-            .addSubcommand(CommandResetPlayer)
-            .addSubcommand(CommandReset)
-            .addSubcommand(CommandAddExp)
-    }
-
-    override fun onExecute(sender: CommandSender, args: List<String>) {
-        sender.sendMessage(
-            plugin.langYml.getMessage("invalid-command")
-        )
-    }
+    reloadSubcommand(
+        "ecoquests.command.reload",
+        "quests" to { services.quests.getQuests().size },
+        "tasks" to { services.tasks.getTasks().size }
+    )
+    startCommand(services)
+    resetPlayerCommand(services)
+    resetCommand(services, resets)
+    addExpCommand(services)
 }

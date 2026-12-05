@@ -1,0 +1,147 @@
+# French text for this plugin.
+#
+# Besides messages, a language file can replace text in this plugin's own configs, such as
+# GUI titles, names and lore in config.yml. Add a "configs" section, then the config file name
+# without .yml, then the same path as in that file, for example:
+#
+# configs:
+#   config:
+#     gui:
+#       title: "My title"
+#
+# A path set here always overrides the config file: change that text here, not in the config.
+# A key missing from this file falls back to english. See "How to Configure Plugin Language".
+
+messages:
+  prefix: "&#eacda3&lEcoQuests &8» &f"
+  no-permission: "&cTu n'as pas la permission de faire ça !"
+  not-player: "&cCette commande doit être exécutée par un joueur"
+  invalid-command: "&cSous-commande inconnue !"
+  reloaded: "Rechargé en %time%ms ! %quests% quêtes et %tasks% tâches chargées."
+
+  invalid-player: "&cJoueur invalide !"
+  invalid-quest: "&cQuête invalide !"
+  invalid-category: "&cCatégorie invalide !"
+  invalid-task: "&cTâche invalide ! Elle doit exister dans la quête."
+  invalid-exp-value: "&cValeur d'XP invalide ! Elle doit être un nombre décimal (comme 1.0)."
+  already-started: "&cCe joueur a déjà commencé cette quête !"
+  started-quest-self: "&aTu as commencé la quête &f%quest%&a !"
+  cannot-start-conditions: "&cTu ne remplis pas les conditions pour commencer cette quête !"
+  cannot-start-completed: "&cTu as déjà terminé cette quête !"
+  max-active-quests: "&cTu as atteint le nombre maximum de quêtes actives !"
+
+  started-quest: "&fQuête &a%quest% &fcommencée pour &a%player%&f !"
+  reset-quest-for-player: "&fQuête &a%quest% &fréinitialisée pour &a%player%&f !"
+  reset-quest: "&fQuête &a%quest% &fréinitialisée !"
+  quest-not-resettable: "&cCette quête ne peut pas être réinitialisée !"
+  quest-not-active: "&cTu n'as pas commencé cette quête !"
+  cancelled-quest: "&aTu as annulé la quête &f%quest%&a !"
+  exp-added: "&aAjout de &f%xp% &aXP dans la quête &f%quest%&a, tâche &f%task%&a pour &f%player%&a !"
+
+no-category: "&7Aucune catégorie"
+no-recent-quest: "Aucune"
+
+time-since:
+  never: "&cPas encore commencée !"
+  started: "&7Commencée il y a %time%"
+  completed: "&7Terminée il y a %time%"
+
+configs:
+  config:
+    gui:
+      title: "Livre de quêtes (Page %page%/%max_page%)"
+      category-title: "Quêtes %category% (Page %page%/%max_page%)"
+      quest-info:
+        name: "&fLivre de quêtes"
+        lore:
+          - ""
+          - "&7Quêtes terminées : &f%ecoquests_quests_completed%"
+          - "&7Quêtes actives : &f%ecoquests_quests_active%"
+          - ""
+          - "&eClique pour voir les quêtes passées !"
+      prev-page:
+        name:
+          active: "&fPage précédente"
+          inactive: "&7Page précédente"
+      next-page:
+        name:
+          active: "&fPage suivante"
+          inactive: "&7Page suivante"
+      close:
+        name: "&cFermer"
+      back:
+        name: "&fRetour"
+    categories-gui:
+      title: "Catégories de quêtes"
+      category-icon:
+        lore:
+          - ""
+          - "&7Terminées : &f%quests_completed%&7/&f%quests_total%"
+          - "&7Actives : &f%quests_active%"
+          - ""
+          - "&eClique pour voir les quêtes !"
+      quest-info:
+        name: "&fLivre de quêtes"
+        lore:
+          - ""
+          - "&7Quêtes terminées : &f%ecoquests_quests_completed%"
+          - "&7Quêtes actives : &f%ecoquests_quests_active%"
+          - ""
+          - "&eClique pour voir les quêtes passées !"
+      close:
+        name: "&cFermer"
+      uncategorised:
+        name: "&eAutres quêtes"
+        lore:
+          - ""
+          - "&eClique pour voir les quêtes !"
+        category-name: "Autres"
+    completed-gui:
+      title: "Quêtes terminées (Page %page%/%max_page%)"
+      prev-page:
+        name:
+          active: "&fPage précédente"
+          inactive: "&7Page précédente"
+      next-page:
+        name:
+          active: "&fPage suivante"
+          inactive: "&7Page suivante"
+      back:
+        name: "&fRetour"
+    quests:
+      icon:
+        lore:
+          - "%description%"
+          - ""
+          - "&fTâches :"
+          - " %tasks%"
+          - ""
+          - "&fRécompenses :"
+          - " %rewards%"
+          - ""
+          - "%time_since%"
+        click-to-start-lore:
+          - ""
+          - "&eClique pour commencer !"
+      complete:
+        message:
+          message:
+            - "&f"
+            - " &#eacda3&lQUÊTE TERMINÉE : &f%quest%"
+            - "&f"
+            - " &#eacda3&lRÉCOMPENSES :"
+            - "%rewards%"
+            - "&f"
+        title:
+          title: "&#eacda3&lQuête terminée !"
+      start:
+        message:
+          message:
+            - "&f"
+            - " &#eacda3&lNOUVELLE QUÊTE : &f%quest%"
+            - "&f"
+            - " &#eacda3&lRÉCOMPENSES :"
+            - "%rewards%"
+            - "&f"
+        title:
+          title: "&#eacda3&lNouvelle quête !"
