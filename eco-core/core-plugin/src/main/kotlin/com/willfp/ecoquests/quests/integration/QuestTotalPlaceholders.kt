@@ -3,6 +3,7 @@ package com.willfp.ecoquests.quests.integration
 import com.willfp.ecoquests.core.placeholders.PlaceholderSource
 import com.willfp.ecoquests.quests.service.ProgressService
 import com.willfp.ecoquests.quests.service.QuestService
+import org.bukkit.entity.Player
 import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.core.stdlib.toNiceString
 import wiki.ecohub.ui.placeholder.Placeholder
@@ -16,9 +17,9 @@ class QuestTotalPlaceholders(
 ) : PlaceholderSource {
     override fun externalPlaceholders(plugin: EcoPlugin): List<Placeholder> = listOf(
         PlayerlessPlaceholder(plugin, "quests_amount") { quests.getQuests().size.toString() },
-        PlayerPlaceholder(plugin, "quests_completed") { progress.completedQuests(it).size.toString() },
+        PlayerPlaceholder(plugin, "quests_completed") { player -> completedCount(player).toString() },
         PlayerPlaceholder(plugin, "quests_percent_completed") { player ->
-            val completed = progress.completedQuests(player).size
+            val completed = completedCount(player)
             val total = quests.getQuests().size
             (if (total == 0) 0.0 else completed.toDouble() / total.toDouble() * PERCENT).toNiceString()
         },
@@ -34,6 +35,8 @@ class QuestTotalPlaceholders(
                 ?: plugin.langYml.getString("no-recent-quest")
         }
     )
+
+    private fun completedCount(player: Player): Int = quests.getQuests().count { progress.hasCompleted(player, it) }
 
     private companion object {
         const val PERCENT = 100.0

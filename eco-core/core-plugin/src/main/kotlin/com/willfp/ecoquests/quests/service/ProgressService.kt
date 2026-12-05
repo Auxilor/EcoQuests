@@ -1,14 +1,16 @@
 package com.willfp.ecoquests.quests.service
 
+import com.willfp.ecoquests.api.event.PlayerQuestCancelEvent
 import com.willfp.ecoquests.api.event.PlayerQuestCompleteEvent
+import com.willfp.ecoquests.api.event.PlayerQuestResetEvent
 import com.willfp.ecoquests.api.event.PlayerQuestStartEvent
 import com.willfp.ecoquests.core.event.EventDispatcher
 import com.willfp.ecoquests.core.persistence.StateKeys
 import com.willfp.ecoquests.quests.model.minuteOf
+import java.time.Clock
 import org.bukkit.OfflinePlayer
 import org.bukkit.entity.Player
 import wiki.ecohub.game.entity.toDispatcher
-import java.time.Clock
 
 /**
  * Players' start and completion of quests. Progress from an older reset epoch is stale, so a
@@ -30,8 +32,6 @@ class ProgressService(
         hasStarted(player, quest) && !hasCompleted(player, quest)
 
     fun activeQuests(player: OfflinePlayer): List<Quest> = quests.getQuests().filter { isActive(player, it) }
-
-    fun completedQuests(player: OfflinePlayer): List<Quest> = quests.getQuests().filter { hasCompleted(player, it) }
 
     /** Minutes since [player] reached [state]: a quest's `keys.started` or `keys.completed`. */
     fun minutesSince(player: OfflinePlayer, state: StateKeys): Int =
@@ -57,11 +57,23 @@ class ProgressService(
         events.dispatch(PlayerQuestStartEvent(player, quest))
     }
 
-    /** Clears [player]'s start, completion and task progress in [quest]. */
+    /** Clears [player]'s start, completion and task progress in [quest], then fires the reset event. */
     fun reset(player: OfflinePlayer, quest: Quest) {
         stores.progress.clear(player, quest.keys.started)
         stores.progress.clear(player, quest.keys.completed)
         stores.tasks.reset(player, rotation.tasksOf(quest).map { it.keys })
+        events.dispatch(PlayerQuestResetEvent(player, quest))
+    }
+
+    /** Resets [player]'s active [quest] unless the cancel event is cancelled; false when nothing was reset. */
+    fun cancel(player: Player, quest: Quest): Boolean {
+        val cancelled = isActive(player, quest) && events.dispatch(PlayerQuestCancelEvent(player, quest))
+
+        if (cancelled) {
+            reset(player, quest)
+        }
+
+        return cancelled
     }
 
     /** Completes [quest] for [player] once every task in use is complete. */

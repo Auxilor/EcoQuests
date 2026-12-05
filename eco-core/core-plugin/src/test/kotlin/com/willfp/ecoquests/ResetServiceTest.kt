@@ -4,8 +4,10 @@ import com.willfp.ecoquests.quests.model.minuteOf
 import com.willfp.ecoquests.quests.model.parseResetSchedule
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
 import java.time.Duration
 
+@ExtendWith(MainThread::class)
 class ResetServiceTest {
     @Test
     fun `timer reset when due`() {

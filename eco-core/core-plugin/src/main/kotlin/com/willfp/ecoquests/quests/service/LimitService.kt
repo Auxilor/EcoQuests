@@ -1,9 +1,10 @@
 package com.willfp.ecoquests.quests.service
 
+import com.willfp.ecoquests.api.limit.QuestLimitsManager
 import com.willfp.ecoquests.quests.model.hasReachedLimit
-import org.bukkit.entity.Player
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
+import org.bukkit.entity.Player
 
 /**
  * How many quests each player may have active at once. Cached per player while a permissions
@@ -12,7 +13,7 @@ import java.util.concurrent.ConcurrentHashMap
 class LimitService(
     private val calculate: (Player) -> Int,
     private val activeCount: (Player) -> Int
-) {
+) : QuestLimitsManager {
     private val cache = ConcurrentHashMap<UUID, CachedMax>()
 
     /**
@@ -23,7 +24,7 @@ class LimitService(
     var permissionsVersion: ((Player) -> Any)? = null
 
     /** [player]'s limit; -1 means no limit. */
-    fun max(player: Player): Int {
+    override fun getMaxActiveQuests(player: Player): Int {
         val version = permissionsVersion?.invoke(player)
         val cached = cache[player.uniqueId]?.takeIf { version != null && it.version === version }
 
@@ -34,7 +35,8 @@ class LimitService(
         }
     }
 
-    fun hasReachedMax(player: Player): Boolean = hasReachedLimit(max = max(player), active = activeCount(player))
+    override fun hasReachedMax(player: Player): Boolean =
+        hasReachedLimit(max = getMaxActiveQuests(player), active = activeCount(player))
 
     fun invalidateAll() {
         cache.clear()

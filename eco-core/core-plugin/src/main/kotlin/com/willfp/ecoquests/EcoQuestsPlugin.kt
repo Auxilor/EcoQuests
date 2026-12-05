@@ -1,6 +1,7 @@
 package com.willfp.ecoquests
 
 import com.willfp.ecoquests.api.EcoQuestsApi
+import com.willfp.ecoquests.api.category.QuestCategory as QuestCategoryApi
 import com.willfp.ecoquests.categories.integration.CategoryLoader
 import com.willfp.ecoquests.categories.integration.CategoryPlaceholders
 import com.willfp.ecoquests.categories.service.CategoryService
@@ -8,7 +9,11 @@ import com.willfp.ecoquests.categories.service.QuestCategory
 import com.willfp.ecoquests.commands.CommandServices
 import com.willfp.ecoquests.commands.ecoQuestsCommand
 import com.willfp.ecoquests.commands.questsCommand
+import com.willfp.ecoquests.core.api.CategoryProgressAdapter
 import com.willfp.ecoquests.core.api.EcoQuestsServices
+import com.willfp.ecoquests.core.api.QuestProgressAdapter
+import com.willfp.ecoquests.core.api.QuestResetsAdapter
+import com.willfp.ecoquests.core.api.TaskProgressAdapter
 import com.willfp.ecoquests.core.error.LoadReport
 import com.willfp.ecoquests.core.event.BukkitEventDispatcher
 import com.willfp.ecoquests.core.lifecycle.LifecycleManager
@@ -50,6 +55,7 @@ import com.willfp.ecoquests.quests.ui.menu.QuestNavigation
 import com.willfp.ecoquests.tasks.integration.TaskLoader
 import com.willfp.ecoquests.tasks.service.TaskService
 import com.willfp.ecoquests.tasks.service.TaskTemplate
+import java.time.Clock
 import org.bukkit.entity.Player
 import org.bukkit.event.Listener
 import org.bukkit.plugin.ServicePriority
@@ -63,7 +69,6 @@ import wiki.ecohub.provider.metrics.EcoMetricsChart
 import wiki.ecohub.rules.counter.Accumulator
 import wiki.ecohub.rules.holder.EmptyProvidedHolder
 import wiki.ecohub.ui.placeholder.placeholderContext
-import java.time.Clock
 
 /** Composition root: wiring only. */
 class EcoQuestsPlugin : EcoPlugin() {
@@ -127,7 +132,7 @@ class EcoQuestsPlugin : EcoPlugin() {
         logger = logger
     )
     private val accumulators = TaskAccumulators(this, progress, taskProgress)
-    private val resets = ResetService(stores.server, rotation, clock)
+    private val resets = ResetService(stores.server, rotation, BukkitEventDispatcher, clock)
     private val limits = LimitService(settings::maxActiveQuests) { progress.activeQuests(it).size }
     private val start = StartService(quests, progress, limits) { player, quest ->
         quest.effects.startConditions.areMet(player.toDispatcher(), EmptyProvidedHolder)
@@ -161,7 +166,17 @@ class EcoQuestsPlugin : EcoPlugin() {
 
         server.servicesManager.register(
             EcoQuestsApi::class.java,
-            EcoQuestsServices(quests, questCategories, tasks),
+            EcoQuestsServices(
+                content = EcoQuestsServices.Content(quests, questCategories, tasks),
+                players = EcoQuestsServices.Players(
+                    progress = QuestProgressAdapter(quests, progress, start),
+                    taskProgress = TaskProgressAdapter(quests, rotation, taskProgress),
+                    categoryProgress = CategoryProgressAdapter(questCategories, categoryProgress),
+                    resets = QuestResetsAdapter(quests, resets),
+                    limits = limits
+                ),
+                menus = navigation
+            ),
             this,
             ServicePriority.Normal
         )
@@ -247,8 +262,8 @@ class EcoQuestsPlugin : EcoPlugin() {
             questMenus.open(player)
         }
 
-        override fun openCategory(player: Player, category: QuestCategory) {
-            questMenus.open(player, category)
+        override fun openCategory(player: Player, category: QuestCategoryApi) {
+            questCategories.getCategory(category.id)?.let { questMenus.open(player, it) }
         }
 
         override fun openUncategorised(player: Player) {

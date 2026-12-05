@@ -1,0 +1,22 @@
+package com.willfp.ecoquests.api.event
+
+import com.willfp.ecoquests.api.quest.Quest
+import org.bukkit.Bukkit
+import org.bukkit.event.Event
+import org.bukkit.event.HandlerList
+
+/**
+ * Fired after a quest resets for every player, on its timer, its schedule or `/ecoquests reset`.
+ * Asynchronous when fired off a server thread, as Bukkit requires.
+ */
+@Suppress("F010")
+class QuestResetEvent(
+    override val quest: Quest
+) : Event(!Bukkit.isPrimaryThread()), QuestEvent {
+    override fun getHandlers(): HandlerList = handlerList
+
+    companion object {
+        @JvmStatic
+        val handlerList = HandlerList()
+    }
+}

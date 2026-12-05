@@ -51,7 +51,7 @@ class TestServices(
         evaluate = { _, expression -> expression.toDouble() },
         logger = Logger.getAnonymousLogger()
     )
-    val resets = ResetService(fake.stores.server, rotation, clock)
+    val resets = ResetService(fake.stores.server, rotation, events, clock)
     val limits = LimitService({ max }) { progress.activeQuests(it).size }
     val start = StartService(quests, progress, limits) { _, _ -> conditionsMet }
     val visibility = VisibilityService(quests, progress, start)

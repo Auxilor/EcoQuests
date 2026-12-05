@@ -19,8 +19,8 @@ class LimitServiceTest {
 
     @Test
     fun `no permissions plugin no cache`() {
-        limits.max(player)
-        limits.max(player)
+        limits.getMaxActiveQuests(player)
+        limits.getMaxActiveQuests(player)
 
         assertEquals(2, calculated)
     }
@@ -30,8 +30,8 @@ class LimitServiceTest {
         val version = Any()
         limits.permissionsVersion = { version }
 
-        assertEquals(2, limits.max(player))
-        assertEquals(2, limits.max(player))
+        assertEquals(2, limits.getMaxActiveQuests(player))
+        assertEquals(2, limits.getMaxActiveQuests(player))
         assertEquals(1, calculated)
     }
 
@@ -39,8 +39,8 @@ class LimitServiceTest {
     fun `new permissions recalculate`() {
         limits.permissionsVersion = { Any() }
 
-        limits.max(player)
-        limits.max(player)
+        limits.getMaxActiveQuests(player)
+        limits.getMaxActiveQuests(player)
 
         assertEquals(2, calculated)
     }
@@ -49,12 +49,12 @@ class LimitServiceTest {
     fun `forget drops the cache`() {
         val version = Any()
         limits.permissionsVersion = { version }
-        limits.max(player)
+        limits.getMaxActiveQuests(player)
 
         limits.forget(player.uniqueId)
-        limits.max(player)
+        limits.getMaxActiveQuests(player)
         limits.invalidateAll()
-        limits.max(player)
+        limits.getMaxActiveQuests(player)
 
         assertEquals(3, calculated)
     }

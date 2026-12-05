@@ -14,9 +14,9 @@ internal fun CommandBuilder<Player>.cancelCommand(services: CommandServices) = s
             fail("quest-not-active")
         }
 
-        services.progress.reset(sender, quest)
-
-        replyWithoutPlaceholders("cancelled-quest", "quest" to quest.name)
+        if (services.progress.cancel(sender, quest)) {
+            replyWithoutPlaceholders("cancelled-quest", "quest" to quest.name)
+        }
     }
 
     completes {

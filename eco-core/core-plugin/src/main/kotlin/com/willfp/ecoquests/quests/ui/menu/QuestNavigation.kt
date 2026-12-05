@@ -1,19 +1,10 @@
 package com.willfp.ecoquests.quests.ui.menu
 
-import com.willfp.ecoquests.categories.service.QuestCategory
+import com.willfp.ecoquests.api.menu.QuestMenusManager
 import org.bukkit.entity.Player
 
 /** Opens the quest menus, so menus can open each other without holding each other. */
-interface QuestNavigation {
-    /** The categories menu when `categories-gui` is enabled, else every quest. */
-    fun openQuests(player: Player)
-
-    fun openCategory(player: Player, category: QuestCategory)
-
-    fun openUncategorised(player: Player)
-
-    fun openCompleted(player: Player)
-
+interface QuestNavigation : QuestMenusManager {
     /** The quests menu [player] last opened. */
     fun reopen(player: Player)
 

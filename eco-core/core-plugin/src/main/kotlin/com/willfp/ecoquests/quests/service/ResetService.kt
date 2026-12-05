@@ -1,5 +1,7 @@
 package com.willfp.ecoquests.quests.service
 
+import com.willfp.ecoquests.api.event.QuestResetEvent
+import com.willfp.ecoquests.core.event.EventDispatcher
 import com.willfp.ecoquests.quests.model.FixedResetSchedule
 import com.willfp.ecoquests.quests.model.minuteOf
 import com.willfp.ecoquests.quests.model.minutesUntilTimedReset
@@ -9,6 +11,7 @@ import java.time.Clock
 class ResetService(
     private val server: QuestServerStore,
     private val rotation: TaskRotationService,
+    private val events: EventDispatcher,
     private val clock: Clock
 ) {
     /** Minutes until [quest] next resets; [Int.MAX_VALUE] when it never does. */
@@ -39,6 +42,7 @@ class ResetService(
     fun reset(quest: Quest) {
         server.markReset(quest.keys, minuteOf(clock.instant()))
         rotation.rotate(quest)
+        events.dispatch(QuestResetEvent(quest))
     }
 
     private fun isDue(quest: Quest): Boolean {
