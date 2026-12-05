@@ -12,6 +12,9 @@ Every EcoQuests command and the permission node that gates it. Player commands d
 | `/quests cancel <quest>`                             | Cancel an active quest, resetting all progress         | `ecoquests.command.quests.cancel` |
 | `/ecoquests reset <quest>`                           | Reset a quest                                          | `ecoquests.command.reset`       |
 | `/ecoquests resetplayer <player> <quest>`            | Reset a quest for a player                             | `ecoquests.command.resetplayer` |
+| `/ecoquests resetplayer all <quest>`                 | Reset a quest for every player, online and offline     | `ecoquests.command.resetplayer` |
+| `/ecoquests resetplayer <player> all`                | Reset every quest for a player                         | `ecoquests.command.resetplayer` |
+| `/ecoquests resetplayer all all`                     | Reset every quest for every player                     | `ecoquests.command.resetplayer` |
 | `/ecoquests start <player> <quest>`                  | Start a quest for a player                             | `ecoquests.command.start`       |
 | `/ecoquests addexp <player> <quest> <task> <amount>` | Add quest experience for a player                      | `ecoquests.command.addexp`      |
 | `/ecoquests import <id>`                             | Import a quest from [lrcdb](https://lrcdb.auxilor.io/) | `ecoquests.command.import`      |
