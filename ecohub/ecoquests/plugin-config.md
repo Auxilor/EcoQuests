@@ -35,7 +35,6 @@ max-active-quests: -1
 gui:
   title: "Quest Book (Page %page%/%max_page%)"
 
-  rows: 6
 
   # If true, players can left-click a quest icon in this GUI to start that quest.
   click-to-start: true
@@ -49,7 +48,7 @@ gui:
     # And then a pattern to use those materials.
 
     # The pattern is the rows in the GUI
-    # Each line must be 9 long, and the amount of rows should be the amount of rows in the GUI
+    # Each line must be 9 long, and the number of lines sets the number of rows in the GUI (1 to 6)
     # A zero represents nothing
     # A 1 represents the first material
     # A 2 represents the second material
@@ -149,14 +148,13 @@ categories-gui:
 
   title: "Quest Categories"
 
-  rows: 6
 
   mask:
     # The way the mask works is by having a list of materials
     # And then a pattern to use those materials.
 
     # The pattern is the rows in the GUI
-    # Each line must be 9 long, and the amount of rows should be the amount of rows in the GUI
+    # Each line must be 9 long, and the number of lines sets the number of rows in the GUI (1 to 6)
     # A zero represents nothing
     # A 1 represents the first material
     # A 2 represents the second material
@@ -238,14 +236,13 @@ categories-gui:
 completed-gui:
   title: "Completed Quests (Page %page%/%max_page%)"
 
-  rows: 6
 
   mask:
     # The way the mask works is by having a list of materials
     # And then a pattern to use those materials.
 
     # The pattern is the rows in the GUI
-    # Each line must be 9 long, and the amount of rows should be the amount of rows in the GUI
+    # Each line must be 9 long, and the number of lines sets the number of rows in the GUI (1 to 6)
     # A zero represents nothing
     # A 1 represents the first material
     # A 2 represents the second material
