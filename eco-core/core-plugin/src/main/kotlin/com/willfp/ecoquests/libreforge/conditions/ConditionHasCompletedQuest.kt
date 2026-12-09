@@ -22,8 +22,8 @@ class ConditionHasCompletedQuest(
 
     override val arguments = arguments {
         require(
-            "quest",
-            "You must specify the quest ID!",
+            name = "quest",
+            message = "You must specify the quest ID!",
             description = "The ID of the quest that must be completed.",
             type = ArgType.STRING,
             example = "mining_master"

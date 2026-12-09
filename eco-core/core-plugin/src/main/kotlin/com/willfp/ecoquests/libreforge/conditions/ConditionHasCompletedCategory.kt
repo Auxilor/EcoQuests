@@ -22,8 +22,8 @@ class ConditionHasCompletedCategory(
 
     override val arguments = arguments {
         require(
-            "category",
-            "You must specify the category ID!",
+            name = "category",
+            message = "You must specify the category ID!",
             description = "The ID of the category to check.",
             type = ArgType.STRING,
             example = "woodcutting"

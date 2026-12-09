@@ -9,7 +9,8 @@ import wiki.ecohub.rules.trigger.TriggerData
 import wiki.ecohub.ui.text.containsIgnoreCase
 
 object FilterCategory : Filter<NoCompileData, Collection<String>>("category") {
-    override val description = "Matches when the quest involved in the triggering event belongs to one of the given categories."
+    override val description =
+        "Matches when the quest involved in the triggering event belongs to one of the given categories."
 
     override val categories = setOf("meta")
 
@@ -19,9 +20,8 @@ object FilterCategory : Filter<NoCompileData, Collection<String>>("category") {
         "Passes automatically when the triggering event is not a quest event."
     )
 
-    override fun getValue(config: Config, data: TriggerData?, key: String): Collection<String> {
-        return config.getStrings(key)
-    }
+    override fun getValue(config: Config, data: TriggerData?, key: String): Collection<String> =
+        config.getStrings(key)
 
     override fun isMet(data: TriggerData, value: Collection<String>, compileData: NoCompileData): Boolean {
         val event = data.event as? QuestEvent ?: return true

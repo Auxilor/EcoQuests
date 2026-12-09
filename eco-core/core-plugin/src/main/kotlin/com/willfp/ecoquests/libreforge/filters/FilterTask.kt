@@ -1,6 +1,5 @@
 package com.willfp.ecoquests.libreforge.filters
 
-import com.willfp.ecoquests.api.event.QuestEvent
 import com.willfp.ecoquests.api.event.TaskEvent
 import wiki.ecohub.config.ArgType
 import wiki.ecohub.config.Config
@@ -20,9 +19,8 @@ object FilterTask : Filter<NoCompileData, Collection<String>>("task") {
         "Passes automatically when the triggering event is not a task event."
     )
 
-    override fun getValue(config: Config, data: TriggerData?, key: String): Collection<String> {
-        return config.getStrings(key)
-    }
+    override fun getValue(config: Config, data: TriggerData?, key: String): Collection<String> =
+        config.getStrings(key)
 
     override fun isMet(data: TriggerData, value: Collection<String>, compileData: NoCompileData): Boolean {
         val event = data.event as? TaskEvent ?: return true

@@ -31,11 +31,7 @@ class FixedResetSchedule(private val schedule: QuestResetSchedule) {
     private fun candidateOnOrBefore(now: ZonedDateTime): ZonedDateTime {
         val date = when (schedule.period) {
             QuestResetPeriod.DAILY -> now.toLocalDate()
-            QuestResetPeriod.WEEKLY -> {
-                val daysSinceTarget =
-                    (now.dayOfWeek.value - checkNotNull(schedule.dayOfWeek).value + DAYS_PER_WEEK) % DAYS_PER_WEEK
-                now.toLocalDate().minusDays(daysSinceTarget.toLong())
-            }
+            QuestResetPeriod.WEEKLY -> now.toLocalDate().minusDays(daysSinceTargetDay(now).toLong())
             QuestResetPeriod.MONTHLY -> YearMonth.from(now).atDay(
                 checkNotNull(schedule.dayOfMonth).coerceAtMost(YearMonth.from(now).lengthOfMonth())
             )
@@ -43,6 +39,9 @@ class FixedResetSchedule(private val schedule: QuestResetSchedule) {
 
         return ZonedDateTime.of(date, schedule.time, schedule.zone)
     }
+
+    private fun daysSinceTargetDay(now: ZonedDateTime): Int =
+        (now.dayOfWeek.value - checkNotNull(schedule.dayOfWeek).value + DAYS_PER_WEEK) % DAYS_PER_WEEK
 
     private fun ZonedDateTime.previousPeriod(): ZonedDateTime = when (schedule.period) {
         QuestResetPeriod.DAILY -> minusDays(1)

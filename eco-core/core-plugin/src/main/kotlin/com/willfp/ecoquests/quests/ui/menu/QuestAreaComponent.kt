@@ -26,5 +26,11 @@ class QuestAreaComponent(
     fun getPages(player: Player): Int = provider.getPages(player, pageSize)
 
     override fun getSlotAt(row: Int, column: Int, player: Player, menu: Menu): Slot? =
-        provider.getQuestAt(player, menu.getPage(player), row, column, columnSize, pageSize)?.let(slotOf)
+        provider.getQuestAt(
+            player,
+            menu.getPage(player),
+            SlotLocation(row = row, column = column),
+            columnSize,
+            pageSize
+        )?.let(slotOf)
 }
