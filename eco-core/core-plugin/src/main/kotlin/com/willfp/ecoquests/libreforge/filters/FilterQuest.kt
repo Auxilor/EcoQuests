@@ -19,9 +19,8 @@ object FilterQuest : Filter<NoCompileData, Collection<String>>("quest") {
         "Passes automatically when the triggering event is not a quest event."
     )
 
-    override fun getValue(config: Config, data: TriggerData?, key: String): Collection<String> {
-        return config.getStrings(key)
-    }
+    override fun getValue(config: Config, data: TriggerData?, key: String): Collection<String> =
+        config.getStrings(key)
 
     override fun isMet(data: TriggerData, value: Collection<String>, compileData: NoCompileData): Boolean {
         val event = data.event as? QuestEvent ?: return true

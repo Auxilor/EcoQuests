@@ -24,15 +24,15 @@ class ConditionHasCompletedTask(
 
     override val arguments = arguments {
         require(
-            "quest",
-            "You must specify the quest ID!",
+            name = "quest",
+            message = "You must specify the quest ID!",
             description = "The ID of the quest that contains the task.",
             type = ArgType.STRING,
             example = "mining_master"
         )
         require(
-            "task",
-            "You must specify the task ID!",
+            name = "task",
+            message = "You must specify the task ID!",
             description = "The ID of the task that must be completed.",
             type = ArgType.STRING,
             example = "chop_10_logs"

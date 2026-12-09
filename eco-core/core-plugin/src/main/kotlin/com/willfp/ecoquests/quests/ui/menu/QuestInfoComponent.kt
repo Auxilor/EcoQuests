@@ -26,7 +26,7 @@ class QuestInfoComponent(
         onLeftClick { player, _, _, _ -> openCompleted(player) }
     }
 
-    override val isEnabled = config.getBoolOrNull("enabled") ?: true
+    override val isEnabled = config.getBoolOrNull("enabled") != false
     override val locations = config.getSlotLocations()
 
     override fun getSlotAt(row: Int, column: Int) = slot

@@ -2,7 +2,6 @@ package com.willfp.ecoquests.libreforge.effects
 
 import com.willfp.ecoquests.quests.service.ProgressService
 import com.willfp.ecoquests.quests.service.QuestService
-import org.bukkit.entity.Player
 import wiki.ecohub.config.ArgType
 import wiki.ecohub.config.Config
 import wiki.ecohub.config.arguments
@@ -29,8 +28,8 @@ class EffectStartQuest(
 
     override val arguments = arguments {
         require(
-            "quest",
-            "You must specify the quest!",
+            name = "quest",
+            message = "You must specify the quest!",
             description = "The ID of the quest to start.",
             type = ArgType.STRING,
             example = "mining_master"
