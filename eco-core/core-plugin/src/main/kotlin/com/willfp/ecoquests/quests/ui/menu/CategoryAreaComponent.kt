@@ -2,7 +2,7 @@ package com.willfp.ecoquests.quests.ui.menu
 
 import com.willfp.ecoquests.categories.service.QuestCategory
 import org.bukkit.entity.Player
-import wiki.ecohub.modules.menus.SlotLocation
+import wiki.ecohub.modules.menus.helper.SlotLocation
 import wiki.ecohub.modules.menus.component.PositionedComponent
 import wiki.ecohub.modules.menus.menu.Menu
 import wiki.ecohub.modules.menus.slot.Slot

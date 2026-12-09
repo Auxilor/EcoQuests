@@ -5,9 +5,9 @@ import wiki.ecohub.config.Config
 import wiki.ecohub.game.item.Items
 import wiki.ecohub.game.item.modify
 import wiki.ecohub.modules.menus.component.PositionedComponent
-import wiki.ecohub.modules.menus.getSlotLocations
-import wiki.ecohub.modules.menus.onLeftClick
-import wiki.ecohub.modules.menus.slot
+import wiki.ecohub.modules.menus.helper.getSlotLocations
+import wiki.ecohub.modules.menus.helper.onLeftClick
+import wiki.ecohub.modules.menus.helper.slot
 import wiki.ecohub.ui.text.formatEco
 
 /** The button that opens the completed quests menu. */

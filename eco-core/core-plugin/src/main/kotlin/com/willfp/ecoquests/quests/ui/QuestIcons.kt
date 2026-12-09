@@ -12,8 +12,8 @@ import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.game.entity.toDispatcher
 import wiki.ecohub.game.item.modify
 import wiki.ecohub.modules.menus.menu.Menu
-import wiki.ecohub.modules.menus.onLeftClick
-import wiki.ecohub.modules.menus.slot
+import wiki.ecohub.modules.menus.helper.onLeftClick
+import wiki.ecohub.modules.menus.helper.slot
 import wiki.ecohub.modules.menus.slot.Slot
 import wiki.ecohub.rules.holder.EmptyProvidedHolder
 
