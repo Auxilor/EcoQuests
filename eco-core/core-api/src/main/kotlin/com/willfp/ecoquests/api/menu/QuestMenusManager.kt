@@ -3,6 +3,7 @@ package com.willfp.ecoquests.api.menu
 import com.willfp.ecoquests.api.category.QuestCategory
 import org.bukkit.entity.Player
 
+/** Opens the quest menus. */
 interface QuestMenusManager {
     /** The categories menu when `categories-gui` is enabled, else every quest, as `/quests` opens. */
     fun openQuests(player: Player)

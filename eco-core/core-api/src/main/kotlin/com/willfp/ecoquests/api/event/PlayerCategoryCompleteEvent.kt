@@ -9,6 +9,7 @@ import org.bukkit.event.player.PlayerEvent
 /** A player completed every quest in a category, after its effects ran. */
 class PlayerCategoryCompleteEvent(
     who: Player,
+    /** The category that was completed. */
     val category: QuestCategory
 ) : PlayerEvent(who), Cancellable {
     private var cancelled = false
@@ -21,7 +22,9 @@ class PlayerCategoryCompleteEvent(
 
     override fun getHandlers(): HandlerList = handlerList
 
+    /** Holds the handler list shared by every instance of this event. */
     companion object {
+        /** The handler list, exposed statically as Bukkit requires. */
         @JvmStatic
         val handlerList = HandlerList()
     }

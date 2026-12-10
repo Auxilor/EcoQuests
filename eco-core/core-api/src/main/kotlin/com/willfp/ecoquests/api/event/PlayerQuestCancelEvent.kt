@@ -21,7 +21,9 @@ class PlayerQuestCancelEvent(
 
     override fun getHandlers(): HandlerList = handlerList
 
+    /** Holds the handler list shared by every instance of this event. */
     companion object {
+        /** The handler list, exposed statically as Bukkit requires. */
         @JvmStatic
         val handlerList = HandlerList()
     }

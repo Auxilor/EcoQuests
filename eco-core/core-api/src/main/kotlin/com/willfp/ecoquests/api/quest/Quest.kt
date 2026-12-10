@@ -1,6 +1,8 @@
 package com.willfp.ecoquests.api.quest
 
+/** A quest, from the `quests` folder. */
 interface Quest {
+    /** The quest's ID. */
     val id: String
 
     /** The display name, formatted. */

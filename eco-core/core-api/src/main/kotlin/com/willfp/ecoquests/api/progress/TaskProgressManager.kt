@@ -16,6 +16,14 @@ interface TaskProgressManager {
     /** The XP [task] needs in [quest], from its XP expression for [player]. */
     fun getRequiredXp(player: Player, quest: Quest, task: Task): Double
 
+    /**
+     * Get if a player has completed a task in a quest.
+     *
+     * @param player The player.
+     * @param quest The quest.
+     * @param task The task.
+     * @return If completed.
+     */
     fun hasCompleted(player: OfflinePlayer, quest: Quest, task: Task): Boolean
 
     /**

@@ -11,6 +11,11 @@ import com.willfp.ecoquests.api.reset.QuestResetsManager
 import com.willfp.ecoquests.api.task.TasksManager
 import org.bukkit.Bukkit
 
+/**
+ * Entry point to the EcoQuests API.
+ *
+ * Registered with the Bukkit services manager while the plugin is enabled.
+ */
 interface EcoQuestsApi {
     /** Every quest. */
     val quests: QuestsManager
@@ -39,7 +44,14 @@ interface EcoQuestsApi {
     /** Opening the quest menus: `/quests`. */
     val menus: QuestMenusManager
 
+    /** Static access to the registered API. */
     companion object {
+        /**
+         * Get the registered API.
+         *
+         * @return The API.
+         * @throws IllegalStateException If EcoQuests is not enabled.
+         */
         @JvmStatic
         fun get(): EcoQuestsApi =
             Bukkit.getServicesManager().load(EcoQuestsApi::class.java) ?: error("EcoQuests is not enabled")

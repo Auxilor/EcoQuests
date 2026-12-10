@@ -1,6 +1,8 @@
 package com.willfp.ecoquests.api.category
 
+/** A quest category, from the `categories` folder. */
 interface QuestCategory {
+    /** The category's ID. */
     val id: String
 
     /** The display name, formatted. */

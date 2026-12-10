@@ -15,8 +15,20 @@ interface QuestProgressManager {
     /** Started and not yet completed. */
     fun isActive(player: OfflinePlayer, quest: Quest): Boolean
 
+    /**
+     * Get the quests a player has started and not completed.
+     *
+     * @param player The player.
+     * @return The quests.
+     */
     fun getActiveQuests(player: OfflinePlayer): List<Quest>
 
+    /**
+     * Get the quests a player has completed since their last reset.
+     *
+     * @param player The player.
+     * @return The quests.
+     */
     fun getCompletedQuests(player: OfflinePlayer): List<Quest>
 
     /**

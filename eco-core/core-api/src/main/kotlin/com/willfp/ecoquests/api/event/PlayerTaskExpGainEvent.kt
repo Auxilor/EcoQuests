@@ -12,6 +12,7 @@ class PlayerTaskExpGainEvent(
     who: Player,
     override val task: Task,
     override val quest: Quest,
+    /** The XP to give. */
     var amount: Double
 ) : PlayerEvent(who), TaskEvent, QuestEvent, Cancellable {
     private var cancelled = false
@@ -24,7 +25,9 @@ class PlayerTaskExpGainEvent(
 
     override fun getHandlers(): HandlerList = handlerList
 
+    /** Holds the handler list shared by every instance of this event. */
     companion object {
+        /** The handler list, exposed statically as Bukkit requires. */
         @JvmStatic
         val handlerList = HandlerList()
     }
