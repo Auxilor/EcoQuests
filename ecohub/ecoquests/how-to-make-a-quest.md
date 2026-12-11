@@ -90,6 +90,7 @@ gui:
   item: paper # GUI icon, read via the Item Lookup System
   started-item: writable_book # Optional. GUI icon once started, falls back to item.
   completed-item: enchanted_book # Optional. GUI icon once completed, falls back to item.
+  locked-item: gray_dye # Optional. GUI icon while start-conditions are not met, falls back to item.
 
   # Optional — pins this quest to an exact slot instead of auto-placing it.
   # Coordinates are absolute menu coordinates, checked against gui.quest-area.
@@ -226,6 +227,7 @@ gui:
   item: paper # GUI icon, read via the Item Lookup System
   started-item: writable_book # Optional. GUI icon once started, falls back to item.
   completed-item: enchanted_book # Optional. GUI icon once completed, falls back to item.
+  locked-item: gray_dye # Optional. GUI icon while start-conditions are not met, falls back to item.
 
   # Optional — pins this quest to an exact slot instead of auto-placing it.
   # Coordinates are absolute menu coordinates, checked against gui.quest-area.
@@ -236,6 +238,8 @@ gui:
 ```
 
 `started-item` and `completed-item` change the icon as the player moves through the quest. Leave either out to keep `item` for that state. The completed icon shows in the completed-quests GUI, and in the main GUI with `show-completed`.
+
+`locked-item` shows while the player has not started the quest and does not meet its start-conditions, for example later quests in a chain shown with `always` and `hide-locked: false`. Leave it out to keep `item`.
 
 Use `hide-locked` for quest chains: give each later quest a `has_completed_quest` start condition on the one before it, and set `always` and `hide-locked` to true. Each chain then shows only the quest the player can start next.
 

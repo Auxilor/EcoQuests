@@ -74,9 +74,14 @@ class Quest(
         ?.let { Items.lookup(it).item }
         ?: guiItem
 
+    private val lockedGuiItem = config.getStringOrNull("gui.locked-item")
+        ?.let { Items.lookup(it).item }
+        ?: guiItem
+
     private fun guiItemFor(player: Player) = when {
         hasCompleted(player) -> completedGuiItem
         hasStarted(player) -> startedGuiItem
+        !meetsStartConditions(player) -> lockedGuiItem
         else -> guiItem
     }
 

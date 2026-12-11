@@ -21,6 +21,8 @@ gui:
   # Optional. The item to show once the quest is started, or completed. Both fall back to item.
   # started-item: writable_book
   # completed-item: enchanted_book
+  # Optional. The item to show while the quest's start-conditions are not met. Falls back to item.
+  # locked-item: gray_dye
 
   # Optional. Pins this quest to an exact slot in the /quests GUI instead of
   # letting it auto-place. Coordinates are absolute menu coordinates, and must
