@@ -9,7 +9,7 @@ internal fun EcoPlugin.questsCommand(services: CommandServices, navigation: Ques
         aliases("q", "quest")
 
         cancelCommand(services)
-        toggleProgressCommand(services.progressToggle)
+        toggleProgressCommand(services.players.progressToggle)
 
         executes {
             val categoryId = args.firstOrNull()

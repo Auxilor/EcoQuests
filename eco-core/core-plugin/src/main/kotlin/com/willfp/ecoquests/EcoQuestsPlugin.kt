@@ -7,6 +7,8 @@ import com.willfp.ecoquests.categories.integration.CategoryPlaceholders
 import com.willfp.ecoquests.categories.service.CategoryService
 import com.willfp.ecoquests.categories.service.QuestCategory
 import com.willfp.ecoquests.commands.CommandServices
+import com.willfp.ecoquests.commands.PlayerCommandServices
+import com.willfp.ecoquests.commands.TaskStateServices
 import com.willfp.ecoquests.commands.ecoQuestsCommand
 import com.willfp.ecoquests.commands.questsCommand
 import com.willfp.ecoquests.core.api.CategoryProgressAdapter
@@ -53,6 +55,7 @@ import com.willfp.ecoquests.quests.ui.menu.CompletedQuestsMenu
 import com.willfp.ecoquests.quests.ui.menu.QuestMenus
 import com.willfp.ecoquests.quests.ui.menu.QuestNavigation
 import com.willfp.ecoquests.tasks.TaskGainXpDisplay
+import com.willfp.ecoquests.tasks.TaskGainXpServices
 import com.willfp.ecoquests.tasks.integration.TaskLoader
 import com.willfp.ecoquests.tasks.service.TaskService
 import com.willfp.ecoquests.tasks.service.TaskTemplate
@@ -150,18 +153,20 @@ class EcoQuestsPlugin : EcoPlugin() {
     private val completedMenu = CompletedQuestsMenu(this, visibility, questIcons, navigation)
 
     private val progressToggle = PlayerToggle(keys.taskGainXpDisplayEnabled)
-    private val taskGainXpDisplay = TaskGainXpDisplay(this, quests, progress, rotation, taskProgress, text, progressToggle)
+    private val taskGainXpDisplay = TaskGainXpDisplay(
+        plugin = this,
+        services = TaskGainXpServices(quests, progress, rotation, taskProgress),
+        text = text,
+        toggle = progressToggle
+    )
 
     private val commandServices = CommandServices(
         quests,
         tasks,
         questCategories,
         progress,
-        rotation,
-        taskProgress,
-        resets,
-        navigation,
-        progressToggle
+        TaskStateServices(rotation, taskProgress),
+        PlayerCommandServices(resets, navigation, progressToggle)
     )
 
     private val placeholderRegistrar = PlaceholderRegistrar(this)

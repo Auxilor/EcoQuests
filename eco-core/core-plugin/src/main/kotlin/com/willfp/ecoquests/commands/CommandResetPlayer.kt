@@ -28,12 +28,12 @@ internal fun CommandBuilder<CommandSender>.resetPlayerCommand(services: CommandS
 
         if (player != null) {
             quests.forEach { services.progress.reset(player, it) }
-            services.navigation.invalidateLayout(player)
+            services.players.navigation.invalidateLayout(player)
             replyReset(quest, player)
         } else {
             Bukkit.getServer().runGlobal(plugin) {
-                quests.forEach { services.resets.resetForAllPlayers(it) }
-                Bukkit.getServer().onlinePlayers.forEach { services.navigation.invalidateLayout(it) }
+                quests.forEach { services.players.resets.resetForAllPlayers(it) }
+                Bukkit.getServer().onlinePlayers.forEach { services.players.navigation.invalidateLayout(it) }
                 replyReset(quest, null)
             }
         }

@@ -14,13 +14,13 @@ internal fun CommandBuilder<CommandSender>.addExpCommand(services: CommandServic
         val player = player(0, missingKey = "invalid-player")
         val quest = quest(services, 1)
         val template = args.getOrNull(2)?.let { services.tasks.getTask(it) } ?: fail("invalid-task")
-        val task = services.rotation.taskOf(quest, template.id) ?: fail("invalid-task")
+        val task = services.taskState.rotation.taskOf(quest, template.id) ?: fail("invalid-task")
 
         val value = args.getOrNull(TASK_ARGS)?.toDoubleOrNull()?.takeIf { it.isFinite() && it > 0.0 }
             ?: fail("invalid-exp-value")
 
         player.runOwned(plugin) {
-            services.taskProgress.gainExperience(player, task, value)
+            services.taskState.taskProgress.gainExperience(player, task, value)
 
             replyWithoutPlaceholders(
                 "exp-added",
@@ -37,7 +37,7 @@ internal fun CommandBuilder<CommandSender>.addExpCommand(services: CommandServic
             1 -> playerNames()
             2 -> services.quests.ids().toList()
             TASK_ARGS -> services.quests.getQuest(args[1])
-                ?.let { quest -> services.rotation.tasksOf(quest).map { it.template.id } }
+                ?.let { quest -> services.taskState.rotation.tasksOf(quest).map { it.template.id } }
                 .orEmpty()
             else -> emptyList()
         }

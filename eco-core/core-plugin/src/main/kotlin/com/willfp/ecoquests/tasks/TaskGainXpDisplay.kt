@@ -38,10 +38,7 @@ import java.util.concurrent.ConcurrentHashMap
  */
 class TaskGainXpDisplay(
     private val plugin: EcoPlugin,
-    private val quests: QuestService,
-    private val progress: ProgressService,
-    private val rotation: TaskRotationService,
-    private val taskProgress: TaskProgressService,
+    private val services: TaskGainXpServices,
     private val text: QuestText,
     private val toggle: PlayerToggle
 ) : Listener {
@@ -59,21 +56,25 @@ class TaskGainXpDisplay(
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     fun onGain(event: PlayerTaskExpGainEvent) {
         val player = event.player
-        val quest = quests.getQuest(event.quest.id) ?: return
-        val task = rotation.tasksOf(quest).firstOrNull { it.template.id == event.task.id } ?: return
-        val display = settingsFor(task)
-
-        if (event.amount <= 0 || !display.isEnabled || taskProgress.isCompleted(player, task) || !toggle.isEnabled(player)) {
-            return
+        val task = services.quests.getQuest(event.quest.id)?.let { quest ->
+            services.rotation.tasksOf(quest).firstOrNull { it.template.id == event.task.id }
         }
+        val display = task?.let(::settingsFor)
 
-        val key = PlayerTask(player = player.uniqueId, quest = quest.id, task = task.template.id)
-        val total = gained.get(key) { 0.0 } + event.amount
-        gained.put(key, total)
+        if (task != null && display != null && isShown(player, task, display, event.amount)) {
+            val key = PlayerTask(player = player.uniqueId, quest = task.quest.id, task = task.template.id)
+            val total = gained.get(key) { 0.0 } + event.amount
+            gained.put(key, total)
 
-        plugin.scheduler.on(player).run {
-            show(player, task, display, total)
+            plugin.scheduler.on(player).run {
+                show(player, task, display, total)
+            }
         }
+    }
+
+    private fun isShown(player: Player, task: QuestTask, display: TaskGainXpSettings, amount: Double): Boolean {
+        val isWanted = amount > 0 && display.isEnabled
+        return isWanted && toggle.isEnabled(player) && !services.taskProgress.isCompleted(player, task)
     }
 
     private fun settingsFor(task: QuestTask): TaskGainXpSettings =
@@ -89,8 +90,8 @@ class TaskGainXpDisplay(
 
     private fun show(player: Player, task: QuestTask, display: TaskGainXpSettings, total: Double) {
         val config = display.config
-        val experience = taskProgress.experience(player, task)
-        val required = taskProgress.required(player, task)
+        val experience = services.taskProgress.experience(player, task)
+        val required = services.taskProgress.required(player, task)
         val fraction = (experience / required).coerceIn(minimumValue = 0.0, maximumValue = 1.0)
         val replacements = mapOf(
             "%quest%" to task.quest.name,
@@ -113,7 +114,7 @@ class TaskGainXpDisplay(
             player.asAudience().sendActionBar(config.getString("action-bar.message").format().toComponent())
         }
 
-        if (config.getBool("title.enabled") && !progress.hasCompleted(player, task.quest)) {
+        if (config.getBool("title.enabled") && !services.progress.hasCompleted(player, task.quest)) {
             player.asAudience().showTitle(
                 Title.title(
                     config.getString("title.title").format().toComponent(),
@@ -190,3 +191,11 @@ internal fun mergeConfigs(vararg layers: Config?): Config {
 
     return merged
 }
+
+/** The quest services [TaskGainXpDisplay] reads progress from. */
+class TaskGainXpServices(
+    val quests: QuestService,
+    val progress: ProgressService,
+    val rotation: TaskRotationService,
+    val taskProgress: TaskProgressService
+)

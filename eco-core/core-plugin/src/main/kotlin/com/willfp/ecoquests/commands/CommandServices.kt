@@ -16,8 +16,18 @@ class CommandServices(
     val tasks: TaskService,
     val categories: CategoryService,
     val progress: ProgressService,
+    val taskState: TaskStateServices,
+    val players: PlayerCommandServices
+)
+
+/** Which tasks a quest has right now, and each player's progress in them. */
+class TaskStateServices(
     val rotation: TaskRotationService,
-    val taskProgress: TaskProgressService,
+    val taskProgress: TaskProgressService
+)
+
+/** What the per-player commands use: resets, the menus to refresh after one, and the progress message toggle. */
+class PlayerCommandServices(
     val resets: ResetService,
     val navigation: QuestNavigation,
     val progressToggle: PlayerToggle
