@@ -1,129 +1,109 @@
 package com.willfp.ecoquests.tasks
 
-import com.willfp.eco.core.bossbar.TemporaryBossBar
-import com.willfp.eco.core.bossbar.TemporaryBossBars
-import com.willfp.eco.core.cache.EcoCache
-import com.willfp.eco.core.config.Configs
-import com.willfp.eco.core.config.interfaces.Config
-import com.willfp.eco.core.data.keys.PersistentDataKey
-import com.willfp.eco.core.data.keys.PersistentDataKeyType
-import com.willfp.eco.core.data.profile
-import com.willfp.eco.core.placeholder.context.placeholderContext
-import com.willfp.eco.core.sound.PlayableSound
-import com.willfp.eco.util.formatEco
-import com.willfp.eco.util.toComponent
-import com.willfp.eco.util.toNiceString
 import com.willfp.ecoquests.api.event.PlayerTaskExpGainEvent
-import com.willfp.ecoquests.plugin
+import com.willfp.ecoquests.quests.service.ProgressService
+import com.willfp.ecoquests.quests.service.QuestService
+import com.willfp.ecoquests.quests.service.QuestTask
+import com.willfp.ecoquests.quests.service.TaskProgressService
+import com.willfp.ecoquests.quests.service.TaskRotationService
+import com.willfp.ecoquests.quests.ui.QuestText
+import net.kyori.adventure.bossbar.BossBar
+import net.kyori.adventure.text.Component
 import net.kyori.adventure.title.Title
-import org.bukkit.boss.BarColor
-import org.bukkit.boss.BarStyle
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
+import wiki.ecohub.config.Config
+import wiki.ecohub.config.Configs
+import wiki.ecohub.core.plugin.EcoPlugin
+import wiki.ecohub.core.stdlib.toNiceString
+import wiki.ecohub.data.cache.EcoCache
+import wiki.ecohub.game.entity.player.PlayerToggle
+import wiki.ecohub.game.entity.player.asAudience
+import wiki.ecohub.game.sound.PlayableSound
+import wiki.ecohub.ui.display.bossbar.PlayerBossBars
+import wiki.ecohub.ui.display.bossbar.getBossBarColor
+import wiki.ecohub.ui.display.bossbar.getBossBarOverlay
+import wiki.ecohub.ui.placeholder.placeholderContext
+import wiki.ecohub.ui.text.formatEco
+import wiki.ecohub.ui.text.toComponent
 import java.time.Duration
 import java.util.UUID
-
-private val gainXpDisplayEnabledKey = PersistentDataKey(
-    plugin.createNamespacedKey("gain_xp_display_enabled"),
-    PersistentDataKeyType.BOOLEAN,
-    true
-)
-
-val Player.isTaskGainXpDisplayEnabled: Boolean
-    get() = this.profile.read(gainXpDisplayEnabledKey)
-
-fun Player.toggleTaskGainXpDisplay() {
-    this.profile.write(gainXpDisplayEnabledKey, !this.isTaskGainXpDisplayEnabled)
-}
+import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Merge config layers into one, later layers overriding earlier ones key by key.
+ * The message, action bar, title, boss bar and sound shown when a player gains task XP, from
+ * config.yml's `tasks.gain-xp`, overridden key by key by the quest's and then the task's `gain-xp`.
  */
-internal fun mergeConfigs(vararg layers: Config?): Config {
-    val merged = Configs.empty()
+class TaskGainXpDisplay(
+    private val plugin: EcoPlugin,
+    private val services: TaskGainXpServices,
+    private val text: QuestText,
+    private val toggle: PlayerToggle
+) : Listener {
+    private val gained = EcoCache.builder<PlayerTask, Double>()
+        .expireAfterWrite(Duration.ofSeconds(GAIN_WINDOW_SECONDS))
+        .build()
 
-    for (layer in layers.filterNotNull()) {
-        for (key in layer.getKeys(true)) {
-            if (layer.getSubsectionOrNull(key) == null) {
-                merged.set(key, layer.get(key))
+    private val settings = ConcurrentHashMap<Pair<String, String>, TaskGainXpSettings>()
+
+    /** Forgets the resolved settings, so they are read again from the reloaded configs. */
+    fun reload() {
+        settings.clear()
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    fun onGain(event: PlayerTaskExpGainEvent) {
+        val player = event.player
+        val task = services.quests.getQuest(event.quest.id)?.let { quest ->
+            services.rotation.tasksOf(quest).firstOrNull { it.template.id == event.task.id }
+        }
+        val display = task?.let(::settingsFor)
+
+        if (task != null && display != null && isShown(player, task, display, event.amount)) {
+            val key = PlayerTask(player = player.uniqueId, quest = task.quest.id, task = task.template.id)
+            val total = gained.get(key) { 0.0 } + event.amount
+            gained.put(key, total)
+
+            plugin.scheduler.on(player).run {
+                show(player, task, display, total)
             }
         }
     }
 
-    return merged
-}
-
-private fun Task.progressOf(player: Player): Double =
-    (getExperience(player) / getExperienceRequired(player)).coerceIn(minimumValue = 0.0, maximumValue = 1.0)
-
-private data class PlayerTask(
-    val player: UUID,
-    val quest: String,
-    val task: String
-)
-
-object TaskGainXpDisplay : Listener {
-    private val gainCache: EcoCache<PlayerTask, Double> = EcoCache.builder<PlayerTask, Double>()
-        .expireAfterWrite(Duration.ofSeconds(3))
-        .build()
-
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    fun handle(event: PlayerTaskExpGainEvent) {
-        val player = event.player
-        val task = event.quest.getTask(event.task)
-
-        if (task == null || !shouldShow(player, task, event.amount)) {
-            return
-        }
-
-        val key = PlayerTask(player = player.uniqueId, quest = event.quest.id, task = event.task.id)
-        val gained = gainCache.get(key) { 0.0 } + event.amount
-        gainCache.put(key, gained)
-
-        plugin.scheduler.on(player).run {
-            task.gainXpDisplay.show(player, task, gained)
-        }
+    private fun isShown(player: Player, task: QuestTask, display: TaskGainXpSettings, amount: Double): Boolean {
+        val isWanted = amount > 0 && display.isEnabled
+        return isWanted && toggle.isEnabled(player) && !services.taskProgress.isCompleted(player, task)
     }
 
-    private fun shouldShow(player: Player, task: Task, amount: Double): Boolean =
-        amount > 0 &&
-            task.gainXpDisplay.isEnabled &&
-            !task.hasCompleted(player) &&
-            player.isTaskGainXpDisplayEnabled
-}
+    private fun settingsFor(task: QuestTask): TaskGainXpSettings =
+        settings.computeIfAbsent(task.quest.id to task.template.id) {
+            TaskGainXpSettings(
+                mergeConfigs(
+                    plugin.configYml.getSubsectionOrNull("tasks.gain-xp"),
+                    task.quest.display.gainXp,
+                    task.template.gainXp
+                )
+            )
+        }
 
-/**
- * The resolved gain-xp display settings for one task in one quest.
- */
-class TaskGainXpSettings(
-    private val config: Config,
-    context: String
-) {
-    private val barColor = enumOrWarn("color", BarColor.BLUE, context)
-
-    private val barStyle = enumOrWarn("style", BarStyle.SOLID, context)
-
-    private val sound = config.getSubsectionOrNull("sound")
-        ?.takeIf { it.getBool("enabled") }
-        ?.let { PlayableSound.create(it) }
-
-    val isEnabled = PARTS.any { config.getBool("$it.enabled") } || sound != null
-
-    fun show(player: Player, task: Task, gained: Double) {
-        val progress = task.progressOf(player)
+    private fun show(player: Player, task: QuestTask, display: TaskGainXpSettings, total: Double) {
+        val config = display.config
+        val experience = services.taskProgress.experience(player, task)
+        val required = services.taskProgress.required(player, task)
+        val fraction = (experience / required).coerceIn(minimumValue = 0.0, maximumValue = 1.0)
         val replacements = mapOf(
             "%quest%" to task.quest.name,
-            "%task%" to task.getDescription(player),
-            "%xp%" to task.getExperience(player).toNiceString(),
-            "%required_xp%" to task.getExperienceRequired(player).toNiceString(),
-            "%gained_xp%" to gained.toNiceString(),
-            "%percentage_progress%" to (progress * PERCENT).toNiceString()
+            "%task%" to text.taskDescription(player, task),
+            "%xp%" to experience.toNiceString(),
+            "%required_xp%" to required.toNiceString(),
+            "%gained_xp%" to total.toNiceString(),
+            "%percentage_progress%" to (fraction * PERCENT).toNiceString()
         )
 
         fun String.format() = replacements.entries
-            .fold(this) { text, (placeholder, value) -> text.replace(oldValue = placeholder, newValue = value) }
+            .fold(this) { line, (placeholder, value) -> line.replace(oldValue = placeholder, newValue = value) }
             .formatEco(placeholderContext(player = player))
 
         if (config.getBool("message.enabled")) {
@@ -131,58 +111,91 @@ class TaskGainXpSettings(
         }
 
         if (config.getBool("action-bar.enabled")) {
-            player.sendActionBar(config.getString("action-bar.message").format().toComponent())
+            player.asAudience().sendActionBar(config.getString("action-bar.message").format().toComponent())
         }
 
-        if (config.getBool("title.enabled") && !task.quest.hasCompleted(player)) {
-            player.showTitle(
+        if (config.getBool("title.enabled") && !services.progress.hasCompleted(player, task.quest)) {
+            player.asAudience().showTitle(
                 Title.title(
                     config.getString("title.title").format().toComponent(),
                     config.getString("title.subtitle").format().toComponent(),
                     Title.Times.times(
-                        seconds("title.fade-in"),
-                        seconds("title.stay"),
-                        seconds("title.fade-out")
+                        seconds(config.getDouble("title.fade-in")),
+                        seconds(config.getDouble("title.stay")),
+                        seconds(config.getDouble("title.fade-out"))
                     )
                 )
             )
         }
 
         if (config.getBool("boss-bar.enabled")) {
-            TemporaryBossBars.show(
-                plugin,
+            val color = config.getBossBarColor("boss-bar.color", BossBar.Color.BLUE)
+            val overlay = config.getBossBarOverlay("boss-bar.style")
+            val name = config.getString("boss-bar.format").format()
+
+            PlayerBossBars.showTemporarily(
                 player,
-                "${task.quest.id}_${task.template.id}",
-                TemporaryBossBar(
-                    config.getString("boss-bar.format").format(),
-                    progress,
-                    barColor,
-                    barStyle,
-                    config.getInt("boss-bar.duration").toLong()
-                )
-            )
+                "ecoquests:xp_${task.quest.id}_${task.template.id}",
+                config.getInt("boss-bar.duration").toLong(),
+                create = { BossBar.bossBar(Component.empty(), 0f, color, overlay) }
+            ) { bar ->
+                bar.name(name.toComponent())
+                    .progress(fraction.toFloat())
+                    .color(color)
+                    .overlay(overlay)
+            }
         }
 
-        sound?.playTo(player)
+        display.sound?.playTo(player)
     }
 
-    private fun seconds(path: String) =
-        Duration.ofMillis((config.getDouble(path) * MILLIS_PER_SECOND).toLong())
+    private fun seconds(value: Double): Duration = Duration.ofMillis((value * MILLIS_PER_SECOND).toLong())
 
-    private inline fun <reified T : Enum<T>> enumOrWarn(key: String, default: T, context: String): T {
-        val value = config.getString("boss-bar.$key")
+    private data class PlayerTask(
+        val player: UUID,
+        val quest: String,
+        val task: String
+    )
 
-        return enumValues<T>().firstOrNull { it.name.equals(value, ignoreCase = true) } ?: default.also { fallback ->
-            if (config.getBool("boss-bar.enabled")) {
-                plugin.logger.warning("Invalid boss bar $key '$value' in $context, using $fallback")
+    private companion object {
+        const val GAIN_WINDOW_SECONDS = 3L
+        const val PERCENT = 100
+        const val MILLIS_PER_SECOND = 1000
+    }
+}
+
+/** The resolved `gain-xp` settings for one task in one quest. */
+class TaskGainXpSettings(val config: Config) {
+    val sound = config.getSubsectionOrNull("sound")
+        ?.takeIf { it.getBool("enabled") }
+        ?.let { PlayableSound.create(it) }
+
+    val isEnabled = PARTS.any { config.getBool("$it.enabled") } || sound != null
+
+    private companion object {
+        val PARTS = listOf("message", "action-bar", "title", "boss-bar")
+    }
+}
+
+/** Merges config layers into one, later layers overriding earlier ones key by key. */
+internal fun mergeConfigs(vararg layers: Config?): Config {
+    val merged = Configs.empty()
+
+    for (layer in layers.filterNotNull()) {
+        for (key in layer.getKeys(true)) {
+            if (layer.getSubsectionOrNull(key) == null) {
+                merged[key] = layer[key]
             }
         }
     }
 
-    companion object {
-        private const val PERCENT = 100
-        private const val MILLIS_PER_SECOND = 1000
-
-        private val PARTS = listOf("message", "action-bar", "title", "boss-bar")
-    }
+    return merged
 }
+
+/** The quest services [TaskGainXpDisplay] reads progress from. */
+class TaskGainXpServices(
+    val quests: QuestService,
+    val progress: ProgressService,
+    val rotation: TaskRotationService,
+    val taskProgress: TaskProgressService
+)

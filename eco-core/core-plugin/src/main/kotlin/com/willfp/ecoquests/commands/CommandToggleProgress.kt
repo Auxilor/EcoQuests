@@ -1,27 +1,16 @@
 package com.willfp.ecoquests.commands
 
-import com.willfp.eco.core.command.impl.PluginCommand
-import com.willfp.ecoquests.plugin
-import com.willfp.ecoquests.tasks.isTaskGainXpDisplayEnabled
-import com.willfp.ecoquests.tasks.toggleTaskGainXpDisplay
-import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
+import wiki.ecohub.core.command.CommandBuilder
+import wiki.ecohub.game.entity.player.PlayerToggle
 
-object CommandToggleProgress : PluginCommand(
-    plugin,
-    "toggleprogress",
-    "ecoquests.command.quests.toggleprogress",
-    true
+internal fun CommandBuilder<Player>.toggleProgressCommand(toggle: PlayerToggle) = subcommand(
+    name = "toggleprogress",
+    permission = "ecoquests.command.quests.toggleprogress"
 ) {
-    override fun onExecute(sender: CommandSender, args: List<String>) {
-        val player = sender as Player
+    executes {
+        val key = if (toggle.toggle(sender)) "enabled-progress-messages" else "disabled-progress-messages"
 
-        player.toggleTaskGainXpDisplay()
-
-        sender.sendMessage(
-            plugin.langYml.getMessage(
-                if (player.isTaskGainXpDisplayEnabled) "enabled-progress-messages" else "disabled-progress-messages"
-            )
-        )
+        reply(key)
     }
 }
