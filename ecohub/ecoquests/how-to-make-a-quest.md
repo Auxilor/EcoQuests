@@ -34,6 +34,7 @@ IDs may only contain lowercase letters, numbers, and underscores (a-z, 0-9, _). 
 | **Tasks** | The goals players complete and their XP requirements |
 | **Rewards** | What the player gets when the quest completes |
 | **Quest start** | When and how the quest begins |
+| **Gain XP display** | Optional progress messages for this quest's tasks |
 | **GUI** | How the quest appears in the `/quests` menu |
 
 ```yaml
@@ -75,6 +76,11 @@ start-conditions: # Conditions that auto-start the quest when met
       world: world_nether
 auto-start: true # Start automatically when conditions are met; if false, only /ecoquests start works
 
+# === Gain XP display: optional progress messages for this quest's tasks ===
+gain-xp:
+  boss-bar:
+    enabled: true
+
 # === GUI: how the quest appears in /quests ===
 gui:
   enabled: true # Show this quest in the GUI
@@ -85,6 +91,7 @@ gui:
     default: paper # GUI icon, read via the Item Lookup System
     started: writable_book # Optional. GUI icon once started, falls back to default.
     completed: enchanted_book # Optional. GUI icon once completed, falls back to default.
+    locked: gray_dye # Optional. GUI icon while start-conditions are not met, falls back to default.
   # name: "&e%quest%" # Optional. Icon name, overrides quests.icon.name in config.yml
 
   # Optional — pins this quest to an exact slot instead of auto-placing it.
@@ -199,6 +206,16 @@ start-conditions: # When all are met, the quest auto-starts (if auto-start is tr
 auto-start: true # If false, the quest can only be started with /ecoquests start
 ```
 
+### Gain XP display
+
+Overrides the `tasks.gain-xp` messages in [config.yml](plugin-config) for every task in this quest, key by key. A task's own `gain-xp` section wins over this one. See [How to make a task](how-to-make-a-task) for the parts and placeholders.
+
+```yaml
+gain-xp: # Optional.
+  boss-bar:
+    enabled: true
+```
+
 ### GUI
 
 How the quest is displayed in the `/quests` book.
@@ -213,6 +230,7 @@ gui:
     default: paper # GUI icon, read via the Item Lookup System
     started: writable_book # Optional. GUI icon once started, falls back to default.
     completed: enchanted_book # Optional. GUI icon once completed, falls back to default.
+    locked: gray_dye # Optional. GUI icon while start-conditions are not met, falls back to default.
   # name: "&e%quest%" # Optional. Icon name, overrides quests.icon.name in config.yml
 
   # Optional — pins this quest to an exact slot instead of auto-placing it.
@@ -225,9 +243,11 @@ gui:
 
 `item.started` and `item.completed` change the icon as the player moves through the quest. Leave either out to keep `item.default` for that state, or set `item` to one lookup string for every state. The completed icon shows in the completed-quests GUI, and in the main GUI with `show-completed`.
 
-`name` sets the icon name for this quest, with the same placeholders as `quests.icon.name` in `config.yml`, which it overrides. Set one `name`, or `name.default`, `name.started` and `name.completed` per state (a missing state uses `name.default`). Leave it out to use `quests.icon.name`.
+`name` sets the icon name for this quest, with the same placeholders as `quests.icon.name` in `config.yml`, which it overrides. Set one `name`, or `name.default`, `name.started`, `name.completed` and `name.locked` per state (a missing state uses `name.default`). Leave it out to use `quests.icon.name`.
 
-The older `started-item` and `completed-item` keys still work.
+The older `started-item`, `completed-item` and `locked-item` keys still work.
+
+`item.locked` shows while the player has not started the quest and does not meet its start-conditions, for example later quests in a chain shown with `always` and `hide-locked: false`. Leave it out to keep `item.default`.
 
 Use `hide-locked` for quest chains: give each later quest a `has_completed_quest` start condition on the one before it, and set `always` and `hide-locked` to true. Each chain then shows only the quest the player can start next.
 

@@ -6,6 +6,13 @@ import wiki.ecohub.data.PersistentDataKeyType
 
 /** Every persistent data key the plugin writes, created in one place. */
 class QuestDataKeys(private val plugin: EcoPlugin) {
+    /** If a player sees task progress messages. */
+    val taskGainXpDisplayEnabled = PersistentDataKey(
+        plugin.createNamespacedKey("gain_xp_display_enabled"),
+        PersistentDataKeyType.BOOLEAN,
+        true
+    )
+
     /** A player's progress in the quest with [id], and the server's reset state for it. */
     fun forQuest(id: String) = QuestKeys(
         started = stateKeys(id = id, state = "started", flag = "has_started"),

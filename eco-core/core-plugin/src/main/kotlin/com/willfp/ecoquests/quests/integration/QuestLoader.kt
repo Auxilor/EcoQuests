@@ -37,7 +37,8 @@ class QuestLoader(
                 description = config.getStrings("description"),
                 rewardMessages = config.getStrings("reward-messages"),
                 gui = gui(config),
-                look = QuestGuiLooks.read(config)
+                look = QuestGuiLooks.read(config),
+                gainXp = config.getSubsectionOrNull("gain-xp")
             ),
             rules = QuestRules(
                 announcesStart = config.getBool("announce-start"),

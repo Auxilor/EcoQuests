@@ -15,6 +15,11 @@ class QuestServerStore {
      */
     fun markReset(keys: QuestKeys, time: Int) {
         ServerProfile.load().write(keys.lastResetTime, time)
+        advanceEpoch(keys)
+    }
+
+    /** Moves to the next epoch without recording a reset, which makes every player's progress stale. */
+    fun advanceEpoch(keys: QuestKeys) {
         ServerProfile.load().write(keys.resetEpoch, epoch(keys) + 1)
     }
 

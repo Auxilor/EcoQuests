@@ -28,3 +28,10 @@ on-complete:
   - id: send_message
     args:
       message: "Task Completed!"
+
+# Optional. Overrides the gain-xp settings in config.yml for this task, key by key.
+# This wins over the quest's gain-xp section. See tasks.gain-xp in config.yml for every key.
+# gain-xp:
+#   action-bar:
+#     enabled: true
+#     message: "&fStone broken &8| &a%xp%&8/&a%required_xp%"

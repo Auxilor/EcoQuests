@@ -4,12 +4,14 @@ package com.willfp.ecoquests.quests.model
 enum class QuestGuiState(val configKey: String) {
     DEFAULT("default"),
     STARTED("started"),
-    COMPLETED("completed");
+    COMPLETED("completed"),
+    LOCKED("locked");
 
     companion object {
-        fun from(started: Boolean, completed: Boolean): QuestGuiState = when {
+        fun from(started: Boolean, completed: Boolean, locked: Boolean = false): QuestGuiState = when {
             completed -> COMPLETED
             started -> STARTED
+            locked -> LOCKED
             else -> DEFAULT
         }
     }

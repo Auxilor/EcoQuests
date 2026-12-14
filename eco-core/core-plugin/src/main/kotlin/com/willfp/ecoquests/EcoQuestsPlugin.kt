@@ -52,6 +52,7 @@ import com.willfp.ecoquests.quests.ui.menu.CategoriesMenu
 import com.willfp.ecoquests.quests.ui.menu.CompletedQuestsMenu
 import com.willfp.ecoquests.quests.ui.menu.QuestMenus
 import com.willfp.ecoquests.quests.ui.menu.QuestNavigation
+import com.willfp.ecoquests.tasks.TaskGainXpDisplay
 import com.willfp.ecoquests.tasks.integration.TaskLoader
 import com.willfp.ecoquests.tasks.service.TaskService
 import com.willfp.ecoquests.tasks.service.TaskTemplate
@@ -62,6 +63,7 @@ import org.bukkit.plugin.ServicePriority
 import wiki.ecohub.config.category.NativeConfigCategory
 import wiki.ecohub.core.command.EcoCommand
 import wiki.ecohub.core.plugin.EcoPlugin
+import wiki.ecohub.game.entity.player.PlayerToggle
 import wiki.ecohub.game.entity.toDispatcher
 import wiki.ecohub.math.evaluateExpression
 import wiki.ecohub.provider.ExternalProviderLoader
@@ -147,7 +149,20 @@ class EcoQuestsPlugin : EcoPlugin() {
     private val questMenus = QuestMenus(this, settings, visibility, questIcons, categoriesMenu, navigation)
     private val completedMenu = CompletedQuestsMenu(this, visibility, questIcons, navigation)
 
-    private val commandServices = CommandServices(quests, tasks, questCategories, progress, rotation, taskProgress)
+    private val progressToggle = PlayerToggle(keys.taskGainXpDisplayEnabled)
+    private val taskGainXpDisplay = TaskGainXpDisplay(this, quests, progress, rotation, taskProgress, text, progressToggle)
+
+    private val commandServices = CommandServices(
+        quests,
+        tasks,
+        questCategories,
+        progress,
+        rotation,
+        taskProgress,
+        resets,
+        navigation,
+        progressToggle
+    )
 
     private val placeholderRegistrar = PlaceholderRegistrar(this)
     private val lifecycle = LifecycleManager(
@@ -184,6 +199,7 @@ class EcoQuestsPlugin : EcoPlugin() {
 
     override fun handleReload() {
         rotation.load(quests.getQuests())
+        taskGainXpDisplay.reload()
         questIcons.rebuild(quests.getQuests())
         categoryIcons.rebuild(questCategories.getCategories())
         categoriesMenu.rebuild(questCategories.getCategories(), quests.getQuests())
@@ -214,6 +230,7 @@ class EcoQuestsPlugin : EcoPlugin() {
 
     override fun loadListeners(): List<Listener> = listOf(
         QuestAnnouncements(this, quests, text),
+        taskGainXpDisplay,
         LimitListener(limits)
     )
 

@@ -32,6 +32,7 @@ IDs may only contain lowercase letters, numbers, and underscores (a-z, 0-9, _). 
 | **Description** | The text shown for the task in GUIs and messages |
 | **XP gain methods** | Which triggers grant XP, and how much |
 | **On-complete effects** | What runs when the task is completed |
+| **Gain XP display** | Optional messages shown while the player gains XP |
 
 ```yaml
 # === Description: the text shown for the task ===
@@ -52,6 +53,11 @@ on-complete: # Effects run when the player completes the task
   - id: send_message
     args:
       message: "Task Completed!"
+
+# === Gain XP display: optional progress messages ===
+gain-xp:
+  action-bar:
+    enabled: true
 ```
 
 ### Description
@@ -94,12 +100,41 @@ on-complete: # Optional; effects run when a player completes the task
 - [Configuring an Effect Chain](https://hub.auxilor.io/wiki/libreforge/configuring-a-chain)
 :::
 
+### Gain XP display
+
+Messages shown each time the player gains XP in this task: a chat message, an action bar, a title, a boss bar and a sound. The defaults live in `tasks.gain-xp` in [config.yml](plugin-config), where every part is off. Set only the keys to change; the rest come from the quest's `gain-xp` section, then from `config.yml`.
+
+```yaml
+gain-xp: # Optional. Overrides config.yml and the quest, key by key.
+  action-bar:
+    enabled: true
+    message: "&fStone broken &8| &a%xp%&8/&a%required_xp%"
+  boss-bar:
+    enabled: true
+    color: green # A Bukkit BarColor.
+```
+
+:::tip Players choose
+Players can turn these messages off for themselves with `/quests toggleprogress`.
+:::
+
 ## Internal placeholders
 
 | Placeholder | Value |
 | --- | --- |
 | `%xp%` | The XP the player has for the task |
 | `%required-xp%` | The XP required to complete the task |
+
+In `gain-xp` messages:
+
+| Placeholder | Value |
+| --- | --- |
+| `%quest%` | The name of the quest |
+| `%task%` | The description of the task |
+| `%xp%` | The XP the player has for the task |
+| `%required_xp%` | The XP required to complete the task |
+| `%gained_xp%` | The XP gained since the last 3 second pause in gains |
+| `%percentage_progress%` | The progress through the task, as a percentage |
 
 :::tip Troubleshooting
 - **Task not loading?** Check the file name is lowercase letters, numbers, and underscores only, and that it isn't prefixed with `_`.

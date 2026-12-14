@@ -17,6 +17,7 @@ class TaskLoader : ConfigLoader<TaskTemplate> {
         onComplete = Effects.compileChain(
             config.getSubsections("on-complete"),
             context.violationContext.with("on-complete")
-        )
+        ),
+        gainXp = config.getSubsectionOrNull("gain-xp")
     )
 }

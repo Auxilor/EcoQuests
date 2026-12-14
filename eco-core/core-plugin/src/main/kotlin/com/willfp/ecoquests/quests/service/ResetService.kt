@@ -45,6 +45,14 @@ class ResetService(
         events.dispatch(QuestResetEvent(quest))
     }
 
+    /**
+     * Resets every player's progress in [quest] by moving to the next epoch, keeping its tasks and
+     * its reset timer.
+     */
+    fun resetForAllPlayers(quest: Quest) {
+        server.advanceEpoch(quest.keys)
+    }
+
     private fun isDue(quest: Quest): Boolean {
         val schedule = quest.resetSchedule ?: return minutesUntilReset(quest) <= 0
 

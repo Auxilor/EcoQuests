@@ -42,7 +42,8 @@ class QuestIcons(
     private fun icon(player: Player, quest: Quest): ItemStack {
         val state = QuestGuiState.from(
             started = progress.hasStarted(player, quest),
-            completed = progress.hasCompleted(player, quest)
+            completed = progress.hasCompleted(player, quest),
+            locked = !start.meetsStartConditions(player, quest)
         )
 
         return quest.display.look

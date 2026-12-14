@@ -22,8 +22,10 @@ gui:
     # Optional. The item to show once the quest is started, or completed. Both fall back to default.
     # started: writable_book
     # completed: enchanted_book
+    # Optional. The item to show while the quest's start-conditions are not met. Falls back to default.
+    # locked: gray_dye
   # Optional. The name of the GUI icon, overriding quests.icon.name in config.yml.
-  # Use one name, or name.default / name.started / name.completed per state.
+  # Use one name, or name.default / name.started / name.completed / name.locked per state.
   # name: "&e%quest%"
 
   # Optional. Pins this quest to an exact slot in the /quests GUI instead of
@@ -84,3 +86,9 @@ start-conditions: [ ]
 # If the quest should auto start when all conditions are met
 # If this is set to false, the quest can only be started with /ecoquests start
 auto-start: true
+
+# Optional. Overrides the gain-xp settings in config.yml for every task in this quest, key by key.
+# A task's own gain-xp section wins over this. See tasks.gain-xp in config.yml for every key.
+# gain-xp:
+#   boss-bar:
+#     enabled: true

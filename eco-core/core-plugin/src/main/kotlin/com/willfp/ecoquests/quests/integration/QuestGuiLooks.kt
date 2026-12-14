@@ -7,7 +7,8 @@ import wiki.ecohub.game.item.Items
 
 /**
  * Reads `gui.item` and `gui.name`. Each is a string for every state, or a section with `default`,
- * `started` and `completed`. The older `gui.started-item` and `gui.completed-item` still apply.
+ * `started`, `completed` and `locked`. The older `gui.started-item`, `gui.completed-item` and
+ * `gui.locked-item` still apply.
  */
 object QuestGuiLooks {
     fun read(config: Config): QuestGuiLook {
