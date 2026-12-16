@@ -372,7 +372,8 @@ class Quest(
     }
 
     fun getDescription(player: Player): List<String> {
-        val descriptions = config.getStrings("description")
+        val descriptions = config.getStringsOrNull("description")
+            ?: listOfNotNull(config.getStringOrNull("description"))
         return addPlaceholdersInto(descriptions, player)
     }
 
