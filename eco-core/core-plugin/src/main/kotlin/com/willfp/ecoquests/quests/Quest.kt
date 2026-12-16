@@ -383,7 +383,7 @@ class Quest(
 
     // Progress from an older epoch is stale, so a reset doesn't have to clear it
     // player by player. See reset().
-    private val resetEpoch: Int
+    internal val resetEpoch: Int
         get() = ServerProfile.load().read(resetEpochKey)
 
     fun hasCompleted(player: OfflinePlayer): Boolean {
@@ -569,13 +569,13 @@ class Quest(
             savedTasks += template.create(this, xpExpr)
         }
 
-        return savedTasks + replacementTasks(savedTasks, serialized.size - savedTasks.size)
+        return savedTasks + replacementTasks(savedTasks, serialized.size)
     }
 
-    private fun replacementTasks(savedTasks: List<Task>, missing: Int): List<Task> =
+    private fun replacementTasks(savedTasks: List<Task>, savedAmount: Int): List<Task> =
         availableTasks
             .filter { task -> savedTasks.none { it.template == task.template } }
-            .randomlyPick(missing.coerceAtMost(taskAmount - savedTasks.size).coerceAtLeast(minimumValue = 0))
+            .randomlyPick(savedAmount.coerceAtMost(taskAmount) - savedTasks.size)
 
     private fun List<Task>.isInPool(): Boolean {
         return size == taskAmount && all { task ->
