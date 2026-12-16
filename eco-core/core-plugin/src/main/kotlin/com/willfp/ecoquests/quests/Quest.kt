@@ -332,6 +332,9 @@ class Quest(
         }
     ) + (1..tasks.size.coerceAtLeast(taskAmount)).flatMap { taskPlaceholders(it) }
 
+    private val allPlaceholders: List<RegistrablePlaceholder>
+        get() = placeholders + (availableTasks + tasks).flatMap { it.placeholders }
+
     private fun taskPlaceholders(number: Int): List<RegistrablePlaceholder> {
         fun placeholder(suffix: String, value: (Task, Player) -> String) =
             PlayerPlaceholder(plugin, "quest_${id}_task_${number}_$suffix") { player ->
@@ -348,8 +351,7 @@ class Quest(
     }
 
     override fun onRegister() {
-        placeholders.forEach { it.register() }
-        (availableTasks + tasks).flatMap { it.placeholders }.forEach { it.register() }
+        allPlaceholders.forEach { it.register() }
 
         for (task in tasks) {
             task.bind()
@@ -359,8 +361,7 @@ class Quest(
     override fun onRemove() {
         saveTasks()
 
-        placeholders.forEach { it.unregister() }
-        (availableTasks + tasks).flatMap { it.placeholders }.forEach { it.unregister() }
+        allPlaceholders.forEach { it.unregister() }
 
         for (task in tasks) {
             task.unbind()
@@ -528,9 +529,9 @@ class Quest(
             task.placeholders.forEach { it.unregister() }
         }
 
-        availableTasks.flatMap { it.placeholders }.forEach { it.register() }
-
         tasks = availableTasks.randomlyPick(taskAmount)
+
+        allPlaceholders.forEach { it.register() }
 
         // Bind new tasks
         for (task in tasks) {
