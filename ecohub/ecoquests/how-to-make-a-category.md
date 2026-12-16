@@ -29,6 +29,8 @@ name: "Easy"
 gui:
   enabled: true # Show this category in the category GUI
   item: lime_dye # GUI icon, read via the Item Lookup System
+  started-item: writable_book # Optional. GUI icon once any quest in the category is started, falls back to item.
+  completed-item: enchanted_book # Optional. GUI icon once every quest in the category is completed, falls back to item.
   lore: # Lines added to the top of the icon lore
     - "&7Quests to get you started."
 
