@@ -374,7 +374,7 @@ class Quest(
     fun getDescription(player: Player): List<String> {
         val descriptions = config.getStringsOrNull("description")
             ?: listOfNotNull(config.getStringOrNull("description"))
-        return addPlaceholdersInto(descriptions, player)
+        return addPlaceholdersInto(descriptions, player, expandDescription = false)
     }
 
     fun hasActive(player: OfflinePlayer): Boolean {
@@ -614,6 +614,12 @@ class Quest(
     fun addPlaceholdersInto(
         strings: List<String>,
         player: Player
+    ): List<String> = addPlaceholdersInto(strings, player, expandDescription = true)
+
+    private fun addPlaceholdersInto(
+        strings: List<String>,
+        player: Player,
+        expandDescription: Boolean
     ): List<String> {
         val quest = this // I just hate the @ notation kotlin uses
         fun String.addPlaceholders() = this
@@ -632,7 +638,7 @@ class Quest(
             } else if (s.contains("%tasks%")) {
                 tasks.map { task -> task.getCompletedDescription(player) }
                     .addMargin(margin)
-            } else if (s.contains("%description%")) {
+            } else if (expandDescription && s.contains("%description%")) {
                 getDescription(player)
                     .addMargin(margin)
             } else {
