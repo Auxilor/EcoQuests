@@ -15,6 +15,7 @@ import com.willfp.eco.util.toNiceString
 import com.willfp.ecoquests.api.event.PlayerCategoryCompleteEvent
 import com.willfp.ecoquests.gui.QuestsGUI
 import com.willfp.ecoquests.quests.Quests
+import com.willfp.ecoquests.util.getItemOrDefault
 import com.willfp.libreforge.ViolationContext
 import com.willfp.libreforge.effects.Effects
 import com.willfp.libreforge.effects.executors.impl.NormalExecutorFactory
@@ -38,13 +39,9 @@ class Category(
 
     private val guiItem = Items.lookup(config.getStringOrNull("gui.item") ?: "book").item
 
-    private val startedGuiItem = config.getStringOrNull("gui.started-item")
-        ?.let { Items.lookup(it).item }
-        ?: guiItem
+    private val startedGuiItem = config.getItemOrDefault(path = "gui.started-item", default = guiItem)
 
-    private val completedGuiItem = config.getStringOrNull("gui.completed-item")
-        ?.let { Items.lookup(it).item }
-        ?: guiItem
+    private val completedGuiItem = config.getItemOrDefault(path = "gui.completed-item", default = guiItem)
 
     private fun guiItemFor(player: Player) = when {
         isCompleted(player) -> completedGuiItem

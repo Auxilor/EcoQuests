@@ -27,6 +27,7 @@ import com.willfp.ecoquests.tasks.Task
 import com.willfp.ecoquests.tasks.TaskTemplate
 import com.willfp.ecoquests.tasks.Tasks
 import com.willfp.ecoquests.util.formatDuration
+import com.willfp.ecoquests.util.getItemOrDefault
 import com.willfp.ecoquests.util.randomlyPick
 import com.willfp.libreforge.EmptyProvidedHolder
 import com.willfp.libreforge.ViolationContext
@@ -66,17 +67,11 @@ class Quest(
 
     private val guiItem = Items.lookup(config.getString("gui.item")).item
 
-    private val startedGuiItem = config.getStringOrNull("gui.started-item")
-        ?.let { Items.lookup(it).item }
-        ?: guiItem
+    private val startedGuiItem = config.getItemOrDefault(path = "gui.started-item", default = guiItem)
 
-    private val completedGuiItem = config.getStringOrNull("gui.completed-item")
-        ?.let { Items.lookup(it).item }
-        ?: guiItem
+    private val completedGuiItem = config.getItemOrDefault(path = "gui.completed-item", default = guiItem)
 
-    private val lockedGuiItem = config.getStringOrNull("gui.locked-item")
-        ?.let { Items.lookup(it).item }
-        ?: guiItem
+    private val lockedGuiItem = config.getItemOrDefault(path = "gui.locked-item", default = guiItem)
 
     private fun guiItemFor(player: Player) = when {
         hasCompleted(player) -> completedGuiItem
