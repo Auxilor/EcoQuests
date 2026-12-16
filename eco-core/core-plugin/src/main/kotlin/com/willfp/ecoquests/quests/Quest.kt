@@ -218,8 +218,8 @@ class Quest(
         } else {
             // If taskAmount is less than availableTasks.size then tasks are selected and ordered randomly,
             // and the selection is kept until the quest resets.
-            loadTasks()?.takeIf { isResettable || it.isInPool() }
-                ?: availableTasks.randomlyPick(taskAmount).also { saveTasks(it) }
+            (loadTasks()?.takeIf { isResettable || it.isInPool() } ?: availableTasks.randomlyPick(taskAmount))
+                .also { saveTasks(it) }
         }
     }
         private set
@@ -568,8 +568,13 @@ class Quest(
             savedTasks += template.create(this, xpExpr)
         }
 
-        return savedTasks
+        return savedTasks + replacementTasks(savedTasks, serialized.size - savedTasks.size)
     }
+
+    private fun replacementTasks(savedTasks: List<Task>, missing: Int): List<Task> =
+        availableTasks
+            .filter { task -> savedTasks.none { it.template == task.template } }
+            .randomlyPick(missing.coerceAtMost(taskAmount - savedTasks.size).coerceAtLeast(minimumValue = 0))
 
     private fun List<Task>.isInPool(): Boolean {
         return size == taskAmount && all { task ->
