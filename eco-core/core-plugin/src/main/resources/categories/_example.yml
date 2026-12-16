@@ -11,6 +11,10 @@ gui:
   enabled: true # If the category should be shown in the category GUI
   # The item to show in the category GUI, read https://hub.auxilor.io/wiki/eco/the-item-lookup-system-the-item-lookup-system
   item: lime_dye
+  # Optional. The item to show once the player has started any quest in the category,
+  # or completed all of them. Both fall back to item.
+  # started-item: writable_book
+  # completed-item: enchanted_book
   # Lines added to the top of the icon lore
   lore:
     - "&7Quests to get you started."
