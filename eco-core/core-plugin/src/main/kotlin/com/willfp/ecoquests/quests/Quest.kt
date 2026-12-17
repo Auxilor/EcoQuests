@@ -584,7 +584,11 @@ class Quest(
             "${it.template.id}:${it.xpExpr}"
         }
 
-        ServerProfile.load().write(savedTasksKey, serialized)
+        val profile = ServerProfile.load()
+
+        if (profile.read(savedTasksKey) != serialized) {
+            profile.write(savedTasksKey, serialized)
+        }
     }
 
     fun checkCompletion(player: Player): Boolean {
