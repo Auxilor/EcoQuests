@@ -189,6 +189,7 @@ class Task(
         val newXp = getExperience(player) + amount
 
         player.profile.write(xpKey, min(newXp, requiredXp))
+        player.profile.write(epochKey, quest.resetEpoch)
 
         if (newXp >= requiredXp) {
             player.profile.write(hasCompletedKey, true)
