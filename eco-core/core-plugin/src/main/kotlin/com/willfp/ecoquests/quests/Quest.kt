@@ -27,6 +27,7 @@ import com.willfp.ecoquests.gui.QuestsGUI
 import com.willfp.ecoquests.tasks.Task
 import com.willfp.ecoquests.tasks.TaskTemplate
 import com.willfp.ecoquests.tasks.Tasks
+import com.willfp.ecoquests.util.fillFrom
 import com.willfp.ecoquests.util.formatDuration
 import com.willfp.ecoquests.util.randomlyPick
 import com.willfp.libreforge.EmptyProvidedHolder
@@ -569,13 +570,8 @@ class Quest(
             savedTasks += template.create(this, xpExpr)
         }
 
-        return savedTasks + replacementTasks(savedTasks, serialized.size)
+        return savedTasks.fillFrom(availableTasks, amount = serialized.size.coerceAtMost(taskAmount)) { it.template }
     }
-
-    private fun replacementTasks(savedTasks: List<Task>, savedAmount: Int): List<Task> =
-        availableTasks
-            .filter { task -> savedTasks.none { it.template == task.template } }
-            .randomlyPick(savedAmount.coerceAtMost(taskAmount) - savedTasks.size)
 
     private fun List<Task>.isInPool(): Boolean {
         return size == taskAmount && all { task ->
