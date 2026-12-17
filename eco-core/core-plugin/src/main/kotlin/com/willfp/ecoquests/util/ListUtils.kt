@@ -12,3 +12,12 @@ fun <T> Collection<T>.randomlyPick(amount: Int): List<T> {
 
     return picked
 }
+
+/**
+ * Add random elements from the [pool] until there are [amount], skipping those whose [key] is already present.
+ */
+internal fun <T> List<T>.fillFrom(pool: List<T>, amount: Int, key: (T) -> Any): List<T> {
+    val presentKeys = map(key)
+
+    return this + pool.filter { key(it) !in presentKeys }.randomlyPick(amount - size)
+}

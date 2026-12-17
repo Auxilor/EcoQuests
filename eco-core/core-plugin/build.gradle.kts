@@ -4,11 +4,19 @@ version = rootProject.version
 dependencies {
     compileOnly("io.papermc.paper:paper-api:1.21.8-R0.1-SNAPSHOT")
     compileOnly("net.luckperms:api:5.5")
+
+    testImplementation("org.jetbrains.kotlin:kotlin-test:2.3.0")
+    testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 tasks {
     build {
         dependsOn(publishToMavenLocal)
+    }
+
+    test {
+        useJUnitPlatform()
     }
 }
 

@@ -27,6 +27,7 @@ import com.willfp.ecoquests.gui.QuestsGUI
 import com.willfp.ecoquests.tasks.Task
 import com.willfp.ecoquests.tasks.TaskTemplate
 import com.willfp.ecoquests.tasks.Tasks
+import com.willfp.ecoquests.util.fillFrom
 import com.willfp.ecoquests.util.formatDuration
 import com.willfp.ecoquests.util.randomlyPick
 import com.willfp.libreforge.EmptyProvidedHolder
@@ -218,8 +219,8 @@ class Quest(
         } else {
             // If taskAmount is less than availableTasks.size then tasks are selected and ordered randomly,
             // and the selection is kept until the quest resets.
-            loadTasks()?.takeIf { isResettable || it.isInPool() }
-                ?: availableTasks.randomlyPick(taskAmount).also { saveTasks(it) }
+            (loadTasks()?.takeIf { isResettable || it.isInPool() } ?: availableTasks.randomlyPick(taskAmount))
+                .also { saveTasks(it) }
         }
     }
         private set
@@ -384,7 +385,7 @@ class Quest(
 
     // Progress from an older epoch is stale, so a reset doesn't have to clear it
     // player by player. See reset().
-    private val resetEpoch: Int
+    internal val resetEpoch: Int
         get() = ServerProfile.load().read(resetEpochKey)
 
     fun hasCompleted(player: OfflinePlayer): Boolean {
@@ -570,7 +571,7 @@ class Quest(
             savedTasks += template.create(this, xpExpr)
         }
 
-        return savedTasks
+        return savedTasks.fillFrom(availableTasks, amount = serialized.size.coerceAtMost(taskAmount)) { it.template }
     }
 
     private fun List<Task>.isInPool(): Boolean {
@@ -584,7 +585,11 @@ class Quest(
             "${it.template.id}:${it.xpExpr}"
         }
 
-        ServerProfile.load().write(savedTasksKey, serialized)
+        val profile = ServerProfile.load()
+
+        if (profile.read(savedTasksKey) != serialized) {
+            profile.write(savedTasksKey, serialized)
+        }
     }
 
     fun checkCompletion(player: Player): Boolean {
