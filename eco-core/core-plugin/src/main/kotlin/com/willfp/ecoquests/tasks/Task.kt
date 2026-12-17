@@ -82,23 +82,23 @@ class Task(
         }
     }
 
-    init {
+    internal val placeholders = listOf(
         PlayerPlaceholder(plugin, "${quest.id}_task_${template.id}_required_xp") {
             getExperienceRequired(it).toNiceString()
-        }.register()
+        },
 
         PlayerPlaceholder(plugin, "${quest.id}_task_${template.id}_xp") {
             getExperience(it).toNiceString()
-        }.register()
+        },
 
         PlayerPlaceholder(plugin, "${quest.id}_task_${template.id}_description") {
             getDescription(it)
-        }.register()
+        },
 
         PlayerPlaceholder(plugin, "${quest.id}_task_${template.id}_completed") {
             hasCompleted(it).toNiceString()
-        }.register()
-    }
+        }
+    )
 
     fun bind() {
         for (counter in xpGainMethods) {
