@@ -24,10 +24,10 @@ EcoQuests exposes these placeholders for use anywhere PlaceholderAPI is supporte
 | `%ecoquests_quest_<quest>_time_since_start%`        | The amount of time since the player has started the quest, empty if not started |
 | `%ecoquests_quest_<quest>_time_since_completed%`    | The amount of time since the player has completed the quest, empty if not completed |
 | `%ecoquests_quest_<quest>_time_since%`              | Time since start / completion / "Not Yet Started"           |
-| `%ecoquests_quest_<quest>_task_<task>_required_xp%` | The XP required to complete the task                        |
-| `%ecoquests_quest_<quest>_task_<task>_xp%`          | The XP the player has for the task                          |
-| `%ecoquests_quest_<quest>_task_<task>_description%` | The description of the task                                 |
-| `%ecoquests_quest_<quest>_task_<task>_completed%`   | If the player has completed the task (true / false)         |
+| `%ecoquests_<quest>_task_<task>_required_xp%`       | The XP required to complete the task                        |
+| `%ecoquests_<quest>_task_<task>_xp%`                | The XP the player has for the task                          |
+| `%ecoquests_<quest>_task_<task>_description%`       | The description of the task                                 |
+| `%ecoquests_<quest>_task_<task>_completed%`         | If the player has completed the task (true / false)         |
 
 ## Category placeholders
 
@@ -45,15 +45,15 @@ Swap `<category>` for the category ID (the file name without `.yml`).
 ### Task-amount placeholders
 These placeholders depend on the number of tasks in the quest; they return info on the active tasks.
 
-Example: `task-amount: 1` You would use `%ecoquests_quest_<quest>_task_1_required_xp%` to see XP required for the 1st task.
+The task number can be any number up to the quest's number of tasks, or its `task-amount` if that is higher. Example: with `task-amount: 1`, you would use `%ecoquests_quest_<quest>_task_1_required_xp%` to see XP required for the 1st task.
 
 | Placeholder                                                               | Description                                                           |
 |---------------------------------------------------------------------------|-----------------------------------------------------------------------|
-| `%ecoquests_quest_<quest>_task_<task_number[0-9]>_required_xp%`           | The XP required to complete the [numbered] active task                |
-| `%ecoquests_quest_<quest>_task_<task_number[0-9]>_xp%`                    | The XP the player has for the [numbered] active task                  |
-| `%ecoquests_quest_<quest>_task_<task_number[0-9]>_completed%`             | If the player has completed the [numbered] active task (true / false) |
-| `%ecoquests_quest_<quest>_task_<task_number[0-9]>_description%`           | The description of the [numbered] active task                         |
-| `%ecoquests_quest_<quest>_task_<task_number[0-9]>_completed_description%` | The description (including completion) of the [numbered] active task  |
+| `%ecoquests_quest_<quest>_task_<task_number>_required_xp%`           | The XP required to complete the [numbered] active task                |
+| `%ecoquests_quest_<quest>_task_<task_number>_xp%`                    | The XP the player has for the [numbered] active task                  |
+| `%ecoquests_quest_<quest>_task_<task_number>_completed%`             | If the player has completed the [numbered] active task (true / false) |
+| `%ecoquests_quest_<quest>_task_<task_number>_description%`           | The description of the [numbered] active task                         |
+| `%ecoquests_quest_<quest>_task_<task_number>_completed_description%` | The description (including completion) of the [numbered] active task  |
 
 <hr/>
 

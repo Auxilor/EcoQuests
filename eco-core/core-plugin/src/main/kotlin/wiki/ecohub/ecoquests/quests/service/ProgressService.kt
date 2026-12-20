@@ -1,5 +1,6 @@
 package wiki.ecohub.ecoquests.quests.service
 
+import wiki.ecohub.ecoquests.core.persistence.LEGACY_TASK_EPOCH
 import wiki.ecohub.ecoquests.api.event.PlayerQuestCancelEvent
 import wiki.ecohub.ecoquests.api.event.PlayerQuestCompleteEvent
 import wiki.ecohub.ecoquests.api.event.PlayerQuestResetEvent
@@ -38,7 +39,30 @@ class ProgressService(
         minuteOf(clock.instant()) - stores.progress.timeOf(player, state)
 
     fun isTaskCompleted(player: OfflinePlayer, task: QuestTask): Boolean =
-        hasStarted(player, task.quest) && stores.tasks.isCompleted(player, task.keys)
+        hasStarted(player, task.quest) && !isTaskStale(player, task) && stores.tasks.isCompleted(player, task.keys)
+
+    /** If [player]'s progress in [task] is from an older reset of its quest, such as a task picked again after a reset. */
+    fun isTaskStale(player: OfflinePlayer, task: QuestTask): Boolean =
+        stores.tasks.epochOf(player, task.keys).let { it != LEGACY_TASK_EPOCH && it != stores.server.epoch(task.quest.keys) }
+
+    /** Clears [player]'s progress in [task] if it is stale, so it counts from 0 in this reset. */
+    fun clearStaleTask(player: OfflinePlayer, task: QuestTask) {
+        if (isTaskStale(player, task)) {
+            stores.tasks.reset(player, listOf(task.keys))
+            markTaskCurrent(player, task)
+        }
+    }
+
+    /** Marks [player]'s progress in [task] as from the current reset of its quest. */
+    fun markTaskCurrent(player: OfflinePlayer, task: QuestTask) {
+        stores.tasks.setEpoch(player, task.keys, stores.server.epoch(task.quest.keys))
+    }
+
+    private fun resetTasks(player: OfflinePlayer, quest: Quest) {
+        val tasks = rotation.tasksOf(quest)
+        stores.tasks.reset(player, tasks.map { it.keys })
+        tasks.forEach { markTaskCurrent(player, it) }
+    }
 
     /** Starts [quest] for [player] with fresh tasks, unless they started or completed it already. */
     fun start(player: Player, quest: Quest) {
@@ -53,7 +77,7 @@ class ProgressService(
             time = minuteOf(clock.instant()),
             epoch = stores.server.epoch(quest.keys)
         )
-        stores.tasks.reset(player, rotation.tasksOf(quest).map { it.keys })
+        resetTasks(player, quest)
         events.dispatch(PlayerQuestStartEvent(player, quest))
     }
 
@@ -61,7 +85,7 @@ class ProgressService(
     fun reset(player: OfflinePlayer, quest: Quest) {
         stores.progress.clear(player, quest.keys.started)
         stores.progress.clear(player, quest.keys.completed)
-        stores.tasks.reset(player, rotation.tasksOf(quest).map { it.keys })
+        resetTasks(player, quest)
         events.dispatch(PlayerQuestResetEvent(player, quest))
     }
 

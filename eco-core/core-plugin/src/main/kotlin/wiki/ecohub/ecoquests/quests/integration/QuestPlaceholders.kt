@@ -2,6 +2,7 @@ package wiki.ecohub.ecoquests.quests.integration
 
 import wiki.ecohub.ecoquests.core.placeholders.PlaceholderSource
 import wiki.ecohub.ecoquests.core.text.formatDuration
+import wiki.ecohub.ecoquests.quests.model.taskAmountOf
 import wiki.ecohub.ecoquests.quests.service.ProgressService
 import wiki.ecohub.ecoquests.quests.service.Quest
 import wiki.ecohub.ecoquests.quests.service.QuestService
@@ -64,7 +65,7 @@ class QuestPlaceholders(
     }
 
     private fun indexPlaceholders(plugin: EcoPlugin, quest: Quest): List<Placeholder> =
-        (1..rotation.tasksOf(quest).size).flatMap { index ->
+        (1..rotation.tasksOf(quest).size.coerceAtLeast(taskAmountOf(quest.taskAmount, quest.rules.pool.size))).flatMap { index ->
             taskPlaceholders(plugin, "quest_${quest.id}_task_$index") { rotation.tasksOf(quest).getOrNull(index - 1) } +
                 PlayerPlaceholder(plugin, "quest_${quest.id}_task_${index}_completed_description") { player ->
                     rotation.tasksOf(quest).getOrNull(index - 1)?.let { text.completedDescription(player, it) }

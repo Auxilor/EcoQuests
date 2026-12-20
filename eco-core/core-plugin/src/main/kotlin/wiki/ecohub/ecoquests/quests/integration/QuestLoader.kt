@@ -34,7 +34,8 @@ class QuestLoader(
             category = category(config, context),
             display = QuestDisplay(
                 name = config.getFormattedString("name"),
-                description = config.getStrings("description"),
+                description = config.getStringsOrNull("description")
+                    ?: listOfNotNull(config.getStringOrNull("description")),
                 rewardMessages = config.getStrings("reward-messages"),
                 gui = gui(config),
                 look = QuestGuiLooks.read(config),

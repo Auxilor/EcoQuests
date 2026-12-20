@@ -4,6 +4,9 @@ import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.data.PersistentDataKey
 import wiki.ecohub.data.PersistentDataKeyType
 
+/** The epoch of task progress saved before task epochs were kept, which is never stale. */
+const val LEGACY_TASK_EPOCH = -1
+
 /** Every persistent data key the plugin writes, created in one place. */
 class QuestDataKeys(private val plugin: EcoPlugin) {
     /** If a player sees task progress messages. */
@@ -42,7 +45,8 @@ class QuestDataKeys(private val plugin: EcoPlugin) {
                 plugin.createNamespacedKey("${prefix}_has_completed"),
                 PersistentDataKeyType.BOOLEAN,
                 false
-            )
+            ),
+            epoch = intKey("${prefix}_epoch", LEGACY_TASK_EPOCH)
         )
     }
 

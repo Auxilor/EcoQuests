@@ -41,7 +41,8 @@ class QuestText(
             .replace(oldValue = "%description%", newValue = taskDescription(player, task))
     }
 
-    fun description(player: Player, quest: Quest): List<String> = format(quest.description, player, quest)
+    fun description(player: Player, quest: Quest): List<String> =
+        format(quest.description, player, quest, expandDescription = false)
 
     /** `time-since.completed`, `time-since.started` or `time-since.never`, by [player]'s progress. */
     fun timeSince(player: Player, quest: Quest): String = when {
@@ -54,8 +55,11 @@ class QuestText(
      * Fills in [lines]: a line with `%rewards%`, `%tasks%` or `%description%` becomes those lines,
      * indented like it, then `%quest%`, `%category%`, `%time_until_reset%` and `%time_since%`.
      */
-    fun format(lines: List<String>, player: Player, quest: Quest): List<String> = lines
-        .flatMap { expand(it, player, quest) }
+    fun format(lines: List<String>, player: Player, quest: Quest): List<String> =
+        format(lines, player, quest, expandDescription = true)
+
+    private fun format(lines: List<String>, player: Player, quest: Quest, expandDescription: Boolean): List<String> = lines
+        .flatMap { expand(it, player, quest, expandDescription) }
         .map { line ->
             line.replaceEach(
                 "%quest%" to quest.name,
@@ -67,13 +71,13 @@ class QuestText(
         .formatEco(placeholderContext(player = player))
         .lineWrap(plugin.configYml.getInt("quests.icon.line-wrap"), true)
 
-    private fun expand(line: String, player: Player, quest: Quest): List<String> {
+    private fun expand(line: String, player: Player, quest: Quest, expandDescription: Boolean): List<String> {
         val margin = " ".repeat(line.length - line.trimStart().length)
 
         return when {
             line.contains("%rewards%") -> quest.rewardMessages
             line.contains("%tasks%") -> rotation.tasksOf(quest).map { completedDescription(player, it) }
-            line.contains("%description%") -> description(player, quest)
+            expandDescription && line.contains("%description%") -> description(player, quest)
             else -> return listOf(line)
         }.map { margin + it }
     }

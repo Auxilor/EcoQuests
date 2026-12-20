@@ -1,5 +1,6 @@
 package wiki.ecohub.ecoquests
 
+import wiki.ecohub.ecoquests.core.persistence.LEGACY_TASK_EPOCH
 import wiki.ecohub.ecoquests.core.persistence.QuestDataKeys
 import wiki.ecohub.ecoquests.core.persistence.QuestKeys
 import wiki.ecohub.ecoquests.core.persistence.StateKeys
@@ -22,6 +23,7 @@ class FakeStores {
     val required = ConcurrentHashMap<TaskKeys, Double>()
     val expressions = ConcurrentHashMap<TaskKeys, String>()
     val completed = ConcurrentHashMap<TaskKeys, Boolean>()
+    val taskEpochs = ConcurrentHashMap<TaskKeys, Int>()
 
     val serverEpochs = ConcurrentHashMap<QuestKeys, Int>()
     val lastResets = ConcurrentHashMap<QuestKeys, Int>()
@@ -50,6 +52,8 @@ class FakeStores {
         }
         every { isCompleted(any(), any()) } answers { completed[secondArg()] == true }
         every { markCompleted(any(), any()) } answers { completed[secondArg()] = true }
+        every { epochOf(any(), any()) } answers { taskEpochs[secondArg()] ?: LEGACY_TASK_EPOCH }
+        every { setEpoch(any(), any(), any()) } answers { taskEpochs[secondArg()] = thirdArg() }
         every { reset(any(), any()) } answers {
             for (keys in secondArg<List<TaskKeys>>()) {
                 xp[keys] = 0.0
@@ -79,7 +83,7 @@ class FakeStores {
     val keys: QuestDataKeys = mockk {
         every { forTask(any(), any()) } answers {
             taskKeys.computeIfAbsent("${firstArg<String>()}:${secondArg<String>()}") {
-                TaskKeys(mockk(), mockk(), mockk(), mockk())
+                TaskKeys(mockk(), mockk(), mockk(), mockk(), mockk())
             }
         }
     }

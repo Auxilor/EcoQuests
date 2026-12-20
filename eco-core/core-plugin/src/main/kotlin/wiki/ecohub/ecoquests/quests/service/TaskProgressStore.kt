@@ -22,6 +22,12 @@ class TaskProgressStore {
         player.profile.write(keys.xpExpression, expression)
     }
 
+    fun epochOf(player: OfflinePlayer, keys: TaskKeys): Int = player.profile.read(keys.epoch)
+
+    fun setEpoch(player: OfflinePlayer, keys: TaskKeys, epoch: Int) {
+        player.profile.write(keys.epoch, epoch)
+    }
+
     fun isCompleted(player: OfflinePlayer, keys: TaskKeys): Boolean = player.profile.read(keys.hasCompleted)
 
     fun markCompleted(player: OfflinePlayer, keys: TaskKeys) {

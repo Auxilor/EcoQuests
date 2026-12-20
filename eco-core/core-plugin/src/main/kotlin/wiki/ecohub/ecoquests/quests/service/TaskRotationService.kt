@@ -1,6 +1,7 @@
 package wiki.ecohub.ecoquests.quests.service
 
 import wiki.ecohub.ecoquests.quests.model.SavedTask
+import wiki.ecohub.ecoquests.quests.model.fillFrom
 import wiki.ecohub.ecoquests.quests.model.isInPool
 import wiki.ecohub.ecoquests.quests.model.randomlyPick
 import wiki.ecohub.ecoquests.tasks.service.TaskService
@@ -67,7 +68,7 @@ class TaskRotationService(
             return pool
         }
 
-        val saved = restore(quest)?.takeIf { restored ->
+        val saved = restore(quest, pool)?.takeIf { restored ->
             quest.isResettable || isInPool(
                 saved = restored.map { it.toSaved() },
                 pool = pool.map { it.toSaved() },
@@ -75,18 +76,20 @@ class TaskRotationService(
             )
         }
 
-        return saved ?: pool.randomlyPick(quest.taskAmount).also { save(quest, it) }
+        return (saved ?: pool.randomlyPick(quest.taskAmount)).also { save(quest, it) }
     }
 
-    private fun restore(quest: Quest): List<QuestTask>? = server.savedTasks(quest.keys)
-        .takeIf { it.isNotEmpty() }
-        ?.mapNotNull { serialized ->
+    private fun restore(quest: Quest, pool: List<QuestTask>): List<QuestTask>? {
+        val savedTasks = server.savedTasks(quest.keys).takeIf { it.isNotEmpty() } ?: return null
+
+        return savedTasks.mapNotNull { serialized ->
             val saved = SavedTask.parse(serialized)
             if (saved == null) {
                 logger.warning("Quest ${quest.id} has a malformed saved task '$serialized', skipping it.")
             }
             saved?.let { tasks.getTask(it.taskId) }?.let { factory.create(quest, TaskOption(it, saved.xpExpression)) }
-        }
+        }.fillFrom(pool, amount = savedTasks.size.coerceAtMost(quest.taskAmount)) { it.template.id }
+    }
 
     private fun save(quest: Quest, current: List<QuestTask>) {
         server.saveTasks(quest.keys, current.map { it.toSaved().serialize() })

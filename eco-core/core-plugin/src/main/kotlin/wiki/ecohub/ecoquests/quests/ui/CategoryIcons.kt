@@ -44,10 +44,16 @@ class CategoryIcons(
             category
         )
 
-        return category.gui.item.clone().modify {
+        return itemFor(player, category).clone().modify {
             setDisplayName(lines.first())
             addLoreLines(lines.drop(1))
         }
+    }
+
+    private fun itemFor(player: Player, category: QuestCategory): ItemStack = when {
+        categoryProgress.isCompleted(player, category) -> category.gui.completedItem
+        categoryProgress.questsIn(category).any { progress.hasStarted(player, it) } -> category.gui.startedItem
+        else -> category.gui.item
     }
 
     private fun format(lines: List<String>, player: Player, category: QuestCategory): List<String> {

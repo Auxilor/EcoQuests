@@ -26,6 +26,10 @@ class QuestServerStore {
     fun savedTasks(keys: QuestKeys): List<String> = ServerProfile.load().read(keys.savedTasks)
 
     fun saveTasks(keys: QuestKeys, serialized: List<String>) {
-        ServerProfile.load().write(keys.savedTasks, serialized)
+        val profile = ServerProfile.load()
+
+        if (profile.read(keys.savedTasks) != serialized) {
+            profile.write(keys.savedTasks, serialized)
+        }
     }
 }
