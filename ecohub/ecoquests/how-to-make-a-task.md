@@ -3,7 +3,7 @@ title: "How to Make a Task"
 sidebar_position: 2
 ---
 
-A **task** is a single goal a player works toward inside a quest. It gains **XP** from in-game **triggers**, and when its XP requirement is met it can run **effects**. Each task is its own config file, and this page walks you through building one.
+A **task** is a single goal a player works toward inside a quest. It gains **XP** from in-game **triggers**, and when its XP requirement is met it can run **effects**. Each task is its own config file. This page covers making one from scratch.
 
 ## Quick start
 
@@ -36,20 +36,20 @@ IDs may only contain lowercase letters, numbers, and underscores (a-z, 0-9, _). 
 
 ```yaml
 # === Description: the text shown for the task ===
-description: "&fBreak stone blocks (&a%xp%&8/&a%required-xp%&f)" # %xp% and %required-xp% show progress
+description: "&fBreak stone blocks (&a%xp%&8/&a%required-xp%&f)" # %xp% and %required-xp% show progress.
 
 # === XP gain methods: which triggers grant XP ===
 xp-gain-methods:
-  - trigger: mine_block # The action that grants XP
-    multiplier: 0.5 # Scales the value the trigger produces; use 'value' for a flat count instead
+  - trigger: mine_block # The action that grants XP.
+    multiplier: 0.5 # Scales the value the trigger produces. Use 'value' for a flat count instead.
     args:
-      chance: 50 # Trigger-specific args
-    filters: # Only count XP when these filters match
+      chance: 50 # Trigger-specific args.
+    filters: # Only count XP when these filters match.
       blocks:
         - netherrack
 
 # === On-complete effects: what runs when the task is done ===
-on-complete: # Effects run when the player completes the task
+on-complete: # Effects run when the player completes the task.
   - id: send_message
     args:
       message: "Task Completed!"
@@ -65,7 +65,7 @@ gain-xp:
 The line shown for the task wherever it appears.
 
 ```yaml
-description: "&fBreak stone blocks (&a%xp%&8/&a%required-xp%&f)" # %xp% and %required-xp% show live progress
+description: "&fBreak stone blocks (&a%xp%&8/&a%required-xp%&f)" # %xp% and %required-xp% show live progress.
 ```
 
 ### XP gain methods
@@ -74,9 +74,9 @@ How the task earns XP from in-game actions. Each method takes a trigger, a multi
 
 ```yaml
 xp-gain-methods:
-  - trigger: move # The action that grants XP
-    multiplier: 0.5 # Scales the trigger's value; use 'value' to count a flat number instead
-    conditions: # Only grant XP when these conditions are met
+  - trigger: move # The action that grants XP.
+    multiplier: 0.5 # Scales the trigger's value. Use 'value' to count a flat number instead.
+    conditions: # Only grant XP when these conditions are met.
       - id: in_world
         args:
           world: world_nether
@@ -87,7 +87,7 @@ xp-gain-methods:
 The effects that run the moment the task is completed.
 
 ```yaml
-on-complete: # Optional; effects run when a player completes the task
+on-complete: # Optional. Effects run when a player completes the task.
   - id: send_message
     args:
       message: "Task Completed!"
@@ -147,5 +147,4 @@ In `gain-xp` messages:
 ## Where to go next
 
 - **Wire it into a quest:** [How to make a quest](how-to-make-a-quest) shows how quests reference tasks.
-- **Default examples:** the shipped task configs are [here](https://github.com/Auxilor/EcoQuests/tree/master/eco-core/core-plugin/src/main/resources/tasks).
-- **Community configs:** browse and import more on [lrcdb](https://lrcdb.auxilor.io/).
+- **Defaults:** the shipped task configs are [here](https://github.com/Auxilor/EcoQuests/tree/master/eco-core/core-plugin/src/main/resources/tasks).

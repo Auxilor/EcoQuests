@@ -28,5 +28,5 @@ gui:
 # A list of effects to run when the player completes this category
 # (i.e. all quests assigned to this category are completed).
 # This fires every time the category is completed, including after a reset.
-# Read https://plugins.auxilor.io/effects/configuring-an-effect
+# Read https://hub.auxilor.io/wiki/libreforge/configuring-an-effect
 effects: []
