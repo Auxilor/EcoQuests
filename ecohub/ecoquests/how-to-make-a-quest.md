@@ -284,4 +284,3 @@ These work in the quest icon lore and quest messages in `config.yml` and `lang.y
 - **Build the goals:** [How to make a task](how-to-make-a-task) covers the tasks a quest references.
 - **Group quests:** [How to make a category](how-to-make-a-category) covers grouping quests and rewarding category completion.
 - **Defaults:** the shipped quest configs are [here](https://github.com/Auxilor/EcoQuests/tree/master/eco-core/core-plugin/src/main/resources/quests).
-- **Community configs:** browse and import more on [lrcdb](https://lrcdb.auxilor.io/).

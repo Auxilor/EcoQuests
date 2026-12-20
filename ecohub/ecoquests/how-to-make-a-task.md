@@ -148,4 +148,3 @@ In `gain-xp` messages:
 
 - **Wire it into a quest:** [How to make a quest](how-to-make-a-quest) shows how quests reference tasks.
 - **Defaults:** the shipped task configs are [here](https://github.com/Auxilor/EcoQuests/tree/master/eco-core/core-plugin/src/main/resources/tasks).
-- **Community configs:** browse and import more on [lrcdb](https://lrcdb.auxilor.io/).
