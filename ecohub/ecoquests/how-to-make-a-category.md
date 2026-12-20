@@ -3,7 +3,7 @@ title: "How to Make a Category"
 sidebar_position: 3
 ---
 
-A **category** groups quests together so players can track progress across a set of related goals. When a player completes every quest in a category, the category fires its own rewards and triggers a libreforge event.
+A **category** groups quests together so players can track progress across a set of related goals. When a player completes every quest in a category, the category runs its own effects. This page covers making one from scratch.
 
 ## Quick start
 
@@ -17,112 +17,91 @@ A **category** groups quests together so players can track progress across a set
 `_example.yml` is included as a reference and is **never loaded**. You can organise category files into subfolders and they will still load.
 :::
 
-## Category file structure
+## Naming and IDs
 
-```yaml
-# The ID of the category is the name of the .yml file.
-# _example.yml is not loaded.
-
-name: "Easy"
-
-# Options for the category GUI (categories-gui in config.yml)
-gui:
-  enabled: true # Show this category in the category GUI
-  item: lime_dye # GUI icon, read via the Item Lookup System
-  started-item: writable_book # Optional. GUI icon once any quest in the category is started, falls back to item.
-  completed-item: enchanted_book # Optional. GUI icon once every quest in the category is completed, falls back to item.
-  lore: # Lines added to the top of the icon lore
-    - "&7Quests to get you started."
-
-  # Optional. Pins this category to an exact slot instead of auto-placing it.
-  # Must fall within categories-gui.category-area in config.yml.
-  # position:
-  #   row: 2
-  #   column: 2
-
-# Effects run when the player completes this category (all quests in it done).
-# This fires every time the category is completed, including after a reset cycle.
-# Read https://plugins.auxilor.io/effects/configuring-an-effect
-effects: []
-```
-
-## Assigning a quest to a category
-
-Add one optional line to any quest config:
-
-```yaml
-name: "Traveller"
-category: easy   # The category ID (matches the file name without .yml)
-# ... rest of quest config
-```
-
-Omit the line entirely for quests that belong to no category. If the category ID does not match a loaded category file, a warning is printed to the console and the quest behaves normally.
+The file name without `.yml` is the category ID. Quests join the category with `category: <id>`, and placeholders and `/quests <category>` use it too.
 
 :::warning ID rules
-Category IDs follow the same rules as quest IDs: lowercase letters, numbers, and underscores only (a-z, 0-9, _).
+IDs may only contain lowercase letters, numbers, and underscores (a-z, 0-9, _). No spaces, capitals, or hyphens, or the category will not load.
 :::
 
-## Category GUI
+## The structure of a category
+
+| Part | What it controls |
+| --- | --- |
+| **Category info** | The display name |
+| **GUI** | How the category shows in the category menu |
+| **Effects** | What runs when a player completes every quest in it |
+
+```yaml
+# === Category info: what it is called ===
+name: "Easy" # The display name.
+
+# === GUI: how it shows in the category menu ===
+gui:
+  enabled: true # Optional. Whether the category shows in the category GUI. Defaults to true.
+  item: lime_dye # Optional. The icon, read with the Item Lookup System. Defaults to book.
+  started-item: writable_book # Optional. The icon once any quest in the category is started. Falls back to item.
+  completed-item: enchanted_book # Optional. The icon once every quest in the category is completed. Falls back to item.
+  lore: # Lines added to the top of the icon lore.
+    - "&7Quests to get you started."
+  position: # Optional. Pins the category to an exact slot instead of placing it automatically.
+    row: 2
+    column: 2
+
+# === Effects: run when the category is completed ===
+effects: [ ] # Run every time the category is completed, including after a reset.
+```
+
+### Category info
+
+```yaml
+name: "Easy"
+```
+
+To put a quest in the category, add one line to the quest config:
+
+```yaml
+category: easy # The category ID, the file name without .yml.
+```
+
+Leave the line out for quests that belong to no category. If the category ID does not match a loaded category, a warning is printed to the console and the quest behaves normally.
+
+### GUI
 
 Set `categories-gui.enabled` to true in `config.yml` to turn `/quests` into a menu of categories. Clicking a category opens a quests GUI with only that category's quests, and its back button returns to the category menu. Players can also open one category directly with `/quests <category>`, whether or not the category menu is enabled.
 
 Quests with no category are listed behind the `categories-gui.uncategorised` button, which only shows when such quests exist. With no categories to show, `/quests` opens the list of every quest.
 
-Each category's icon uses its `gui.item`, with `gui.lore` lines above the shared `categories-gui.category-icon` lore. Categories with `gui.enabled: false` are left out of the menu. The quests GUI for a category uses the `gui` settings from `config.yml`, with `gui.category-title` as its title.
+Each category's icon uses its `gui.item`, with `gui.lore` lines above the shared `categories-gui.category-icon` lore. Categories with `gui.enabled: false` are left out of the menu. `gui.position` must fall within `categories-gui.category-area` in `config.yml`. The quests GUI for a category uses the `gui` settings from `config.yml`, with `gui.category-title` as its title.
 
-## Placeholders
+### Effects
 
-Swap `<category>` for the category ID.
+`effects` run when the player completes every quest in the category. They run every time the category is completed, so if a resettable quest resets and the player completes it again, they run again.
 
-| Placeholder | Description |
+:::danger Effects are their own system
+Effects and conditions are configured by the shared libreforge system, not by EcoQuests:
+
+- [Configuring an Effect](https://hub.auxilor.io/wiki/libreforge/configuring-an-effect)
+- [Configuring an Effect Chain](https://hub.auxilor.io/wiki/libreforge/configuring-a-chain)
+:::
+
+## Internal placeholders
+
+These work in `gui.lore` and in `categories-gui.category-icon` in `config.yml`. For PlaceholderAPI placeholders about categories, see [PlaceholderAPI](placeholderapi).
+
+| Placeholder | What it returns |
 | --- | --- |
-| `%ecoquests_category_<category>_name%` | The display name of the category |
-| `%ecoquests_category_<category>_complete%` | Whether the player has completed all quests in the category (true / false) |
-| `%ecoquests_category_<category>_quests_completed%` | How many quests in the category the player has completed |
-| `%ecoquests_category_<category>_quests_remaining%` | How many quests in the category the player has not yet completed |
+| `%category%` | The category's display name |
+| `%quests_completed%` | How many of its quests the player has completed |
+| `%quests_active%` | How many of its quests the player has active |
+| `%quests_total%` | How many quests the category has |
 
-`_complete` is computed live on every call, so it reflects the current state after any quest resets.
-
-## Libreforge integration
-
-Categories expose a trigger, a condition, and a filter for use anywhere libreforge effects are supported.
-
-### Trigger: `complete_category`
-
-Fires when a player completes a category (all quests in the category become completed).
-
-```yaml
-triggers:
-  - id: complete_category
-```
-
-Fires every time the category completes, so if a resettable quest resets and the player completes it again, the trigger fires again.
-
-### Condition: `has_completed_category`
-
-Passes when the player has completed all quests in the given category.
-
-```yaml
-conditions:
-  - id: has_completed_category
-    args:
-      category: easy
-```
-
-### Filter: `category`
-
-Filters any quest or task trigger event by the category of the quest involved. Passes automatically when the triggering event is not a quest event.
-
-```yaml
-filters:
-  - id: category
-    args:
-      category:
-        - easy
-        - medium
-```
-
-Use this to run effects only when a player completes (or starts) a quest belonging to a specific category, without listing every quest individually.
+:::tip Troubleshooting
+- **Category won't load?** Check the file name is lowercase letters, numbers, and underscores only, then run `/ecoquests reload`.
+- **Quest not in the category?** Check its `category` line matches the file name. A wrong ID prints a warning in the console.
+- **Category missing from the menu?** Set `categories-gui.enabled: true` in `config.yml`, and check the category does not have `gui.enabled: false`.
+:::
 
 <hr/>
 
@@ -130,3 +109,4 @@ Use this to run effects only when a player completes (or starts) a quest belongi
 
 - **Build quests for your category:** [How to make a quest](how-to-make-a-quest) covers the `category` field and the full quest config.
 - **Track progress:** [PlaceholderAPI](placeholderapi) lists all category placeholders.
+- **Defaults:** the shipped categories live [here](https://github.com/Auxilor/EcoQuests/tree/master/eco-core/core-plugin/src/main/resources/categories).
