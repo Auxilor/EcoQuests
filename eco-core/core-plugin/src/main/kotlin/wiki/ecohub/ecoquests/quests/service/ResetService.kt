@@ -1,5 +1,7 @@
 package wiki.ecohub.ecoquests.quests.service
 
+import org.bukkit.Bukkit
+import wiki.ecohub.core.platform.isTickThread
 import wiki.ecohub.ecoquests.api.event.QuestResetEvent
 import wiki.ecohub.ecoquests.core.event.EventDispatcher
 import wiki.ecohub.ecoquests.quests.model.FixedResetSchedule
@@ -42,7 +44,7 @@ class ResetService(
     fun reset(quest: Quest) {
         server.markReset(quest.keys, minuteOf(clock.instant()))
         rotation.rotate(quest)
-        events.dispatch(QuestResetEvent(quest))
+        events.dispatch(QuestResetEvent(quest, isAsync = !Bukkit.getServer().isTickThread()))
     }
 
     /**

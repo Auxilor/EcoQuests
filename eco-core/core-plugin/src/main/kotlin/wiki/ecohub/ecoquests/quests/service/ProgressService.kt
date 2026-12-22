@@ -1,5 +1,6 @@
 package wiki.ecohub.ecoquests.quests.service
 
+import wiki.ecohub.core.platform.isTickThread
 import wiki.ecohub.ecoquests.api.event.PlayerQuestCancelEvent
 import wiki.ecohub.ecoquests.api.event.PlayerQuestCompleteEvent
 import wiki.ecohub.ecoquests.api.event.PlayerQuestResetEvent
@@ -8,6 +9,7 @@ import wiki.ecohub.ecoquests.core.event.EventDispatcher
 import wiki.ecohub.ecoquests.core.persistence.StateKeys
 import wiki.ecohub.ecoquests.quests.model.minuteOf
 import java.time.Clock
+import org.bukkit.Bukkit
 import org.bukkit.OfflinePlayer
 import org.bukkit.entity.Player
 import wiki.ecohub.game.entity.toDispatcher
@@ -67,7 +69,7 @@ class ProgressService(
         stores.progress.clear(player, quest.keys.started)
         stores.progress.clear(player, quest.keys.completed)
         taskEpochs.reset(player, rotation.tasksOf(quest))
-        events.dispatch(PlayerQuestResetEvent(player, quest))
+        events.dispatch(PlayerQuestResetEvent(player, quest, isAsync = !Bukkit.getServer().isTickThread()))
     }
 
     /** Resets [player]'s active [quest] unless the cancel event is cancelled; false when nothing was reset. */

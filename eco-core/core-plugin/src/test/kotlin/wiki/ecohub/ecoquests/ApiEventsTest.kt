@@ -3,9 +3,7 @@ package wiki.ecohub.ecoquests
 import wiki.ecohub.ecoquests.api.event.PlayerQuestCancelEvent
 import wiki.ecohub.ecoquests.api.event.PlayerQuestResetEvent
 import wiki.ecohub.ecoquests.api.event.QuestResetEvent
-import io.mockk.every
 import io.mockk.mockk
-import org.bukkit.Bukkit
 import org.bukkit.entity.Player
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertSame
@@ -13,7 +11,6 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
 
-@Suppress("F010")
 @ExtendWith(MainThread::class)
 class ApiEventsTest {
     private val player = mockk<Player>()
@@ -33,7 +30,7 @@ class ApiEventsTest {
 
     @Test
     fun `player reset is sync on main`() {
-        val event = PlayerQuestResetEvent(player, miner)
+        val event = PlayerQuestResetEvent(player, miner, isAsync = false)
 
         assertFalse(event.isAsynchronous)
         assertSame(player, event.player)
@@ -43,20 +40,17 @@ class ApiEventsTest {
 
     @Test
     fun `player reset is async off it`() {
-        every { Bukkit.isPrimaryThread() } returns false
-
-        assertTrue(PlayerQuestResetEvent(player, miner).isAsynchronous)
+        assertTrue(PlayerQuestResetEvent(player, miner, isAsync = true).isAsynchronous)
     }
 
     @Test
     fun `quest reset follows thread`() {
-        val event = QuestResetEvent(miner)
+        val event = QuestResetEvent(miner, isAsync = false)
 
         assertFalse(event.isAsynchronous)
         assertSame(miner, event.quest)
         assertSame(QuestResetEvent.handlerList, event.handlers)
 
-        every { Bukkit.isPrimaryThread() } returns false
-        assertTrue(QuestResetEvent(miner).isAsynchronous)
+        assertTrue(QuestResetEvent(miner, isAsync = true).isAsynchronous)
     }
 }
