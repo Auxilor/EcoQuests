@@ -20,6 +20,9 @@ EcoQuests exposes these placeholders for use anywhere PlaceholderAPI is supporte
 | `%ecoquests_quest_<quest>_tasks_completed%`         | The amount of tasks the player has completed in the quest   |
 | `%ecoquests_quest_<quest>_started%`                 | If the player has started the quest (true / false)          |
 | `%ecoquests_quest_<quest>_completed%`               | If the player has completed the quest (true / false)        |
+| `%ecoquests_quest_<quest>_contributed%`            | If the player has earned XP for the global quest since its last reset (true / false). Global quests only |
+| `%ecoquests_quest_<quest>_contribution%`            | The XP the player has added to the global quest since its last reset. Global quests only |
+| `%ecoquests_quest_<quest>_contribution_percent%`    | How much of the global quest the player has done, as a percentage. Global quests only |
 | `%ecoquests_quest_<quest>_time_until_reset%`        | The amount of time until the quest resets                   |
 | `%ecoquests_quest_<quest>_time_since_start%`        | The amount of time since the player has started the quest, empty if not started |
 | `%ecoquests_quest_<quest>_time_since_completed%`    | The amount of time since the player has completed the quest, empty if not completed |
@@ -28,6 +31,8 @@ EcoQuests exposes these placeholders for use anywhere PlaceholderAPI is supporte
 | `%ecoquests_<quest>_task_<task>_xp%`                | The XP the player has for the task                          |
 | `%ecoquests_<quest>_task_<task>_description%`       | The description of the task                                 |
 | `%ecoquests_<quest>_task_<task>_completed%`         | If the player has completed the task (true / false)         |
+| `%ecoquests_<quest>_task_<task>_contribution%`      | The XP the player has added to the task. Global quests only |
+| `%ecoquests_<quest>_task_<task>_contribution_percent%` | How much of the task the player has done, as a percentage. Global quests only |
 
 ## Category placeholders
 
@@ -54,6 +59,8 @@ The task number can be any number up to the quest's number of tasks, or its `tas
 | `%ecoquests_quest_<quest>_task_<task_number>_completed%`             | If the player has completed the [numbered] active task (true / false) |
 | `%ecoquests_quest_<quest>_task_<task_number>_description%`           | The description of the [numbered] active task                         |
 | `%ecoquests_quest_<quest>_task_<task_number>_completed_description%` | The description (including completion) of the [numbered] active task  |
+| `%ecoquests_quest_<quest>_task_<task_number>_contribution%`          | The XP the player has added to the [numbered] active task. Global quests only |
+| `%ecoquests_quest_<quest>_task_<task_number>_contribution_percent%`  | How much of the [numbered] active task the player has done, as a percentage. Global quests only |
 
 <hr/>
 
