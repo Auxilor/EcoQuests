@@ -87,10 +87,12 @@ gui:
   always: false # Show even when not started.
   hide-locked: false # With always, hide until start-conditions are met.
   show-completed: false # Keep this quest in its slot after completion.
-  item: paper # GUI icon, read via the Item Lookup System.
-  started-item: writable_book # Optional. GUI icon once started, falls back to item.
-  completed-item: enchanted_book # Optional. GUI icon once completed, falls back to item.
-  locked-item: gray_dye # Optional. GUI icon while start-conditions are not met, falls back to item.
+  item:
+    default: paper # GUI icon, read via the Item Lookup System.
+    started: writable_book # Optional. GUI icon once started, falls back to default.
+    completed: enchanted_book # Optional. GUI icon once completed, falls back to default.
+    locked: gray_dye # Optional. GUI icon while start-conditions are not met, falls back to default.
+  # name: "&e%quest%" # Optional. Icon name, overrides quests.icon.name in config.yml.
 
   # Optional. Pins this quest to an exact slot instead of auto-placing it.
   # Coordinates are absolute menu coordinates, checked against gui.quest-area.
@@ -224,10 +226,12 @@ gui:
   always: false # Show even when the player hasn't started it.
   hide-locked: false # With always, hide the quest until its start-conditions are met.
   show-completed: false # Keep this quest in its slot after completion.
-  item: paper # GUI icon, read via the Item Lookup System.
-  started-item: writable_book # Optional. GUI icon once started, falls back to item.
-  completed-item: enchanted_book # Optional. GUI icon once completed, falls back to item.
-  locked-item: gray_dye # Optional. GUI icon while start-conditions are not met, falls back to item.
+  item:
+    default: paper # GUI icon, read via the Item Lookup System.
+    started: writable_book # Optional. GUI icon once started, falls back to default.
+    completed: enchanted_book # Optional. GUI icon once completed, falls back to default.
+    locked: gray_dye # Optional. GUI icon while start-conditions are not met, falls back to default.
+  # name: "&e%quest%" # Optional. Icon name, overrides quests.icon.name in config.yml.
 
   # Optional. Pins this quest to an exact slot instead of auto-placing it.
   # Coordinates are absolute menu coordinates, checked against gui.quest-area.
@@ -237,9 +241,13 @@ gui:
   #   column: 2
 ```
 
-`started-item` and `completed-item` change the icon as the player moves through the quest. Leave either out to keep `item` for that state. The completed icon shows in the completed-quests GUI, and in the main GUI with `show-completed`.
+`item.started` and `item.completed` change the icon as the player moves through the quest. Leave either out to keep `item.default` for that state, or set `item` to one lookup string for every state. The completed icon shows in the completed-quests GUI, and in the main GUI with `show-completed`.
 
-`locked-item` shows while the player has not started the quest and does not meet its start-conditions, for example later quests in a chain shown with `always` and `hide-locked: false`. Leave it out to keep `item`.
+`name` sets the icon name for this quest, with the same placeholders as `quests.icon.name` in `config.yml`, which it overrides. Set one `name`, or `name.default`, `name.started`, `name.completed` and `name.locked` per state (a missing state uses `name.default`). Leave it out to use `quests.icon.name`.
+
+The older `started-item`, `completed-item` and `locked-item` keys still work.
+
+`item.locked` shows while the player has not started the quest and does not meet its start-conditions, for example later quests in a chain shown with `always` and `hide-locked: false`. Leave it out to keep `item.default`.
 
 Use `hide-locked` for quest chains: give each later quest a `has_completed_quest` start condition on the one before it, and set `always` and `hide-locked` to true. Each chain then shows only the quest the player can start next.
 
@@ -258,12 +266,12 @@ start-conditions:
 
 ## Internal placeholders
 
-These work in the quest icon lore and quest messages in `config.yml` and `lang.yml`.
+These work in the quest icon lore and quest messages in `config.yml` and the language file.
 
 | Placeholder | What it returns |
 | --- | --- |
 | `%quest%` | The quest's name |
-| `%category%` | The quest's category name, or the `no-category` text from `lang.yml` |
+| `%category%` | The quest's category name, or the `no-category` text from your language file |
 | `%description%` | The quest's description, one line per description line |
 | `%rewards%` | The quest's reward messages, one per line |
 | `%tasks%` | The quest's tasks with their progress, one per line |
