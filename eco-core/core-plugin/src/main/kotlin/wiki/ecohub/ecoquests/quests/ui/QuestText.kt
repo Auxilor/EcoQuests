@@ -58,7 +58,12 @@ class QuestText(
     fun format(lines: List<String>, player: Player, quest: Quest): List<String> =
         format(lines, player, quest, expandDescription = true)
 
-    private fun format(lines: List<String>, player: Player, quest: Quest, expandDescription: Boolean): List<String> = lines
+    private fun format(
+        lines: List<String>,
+        player: Player,
+        quest: Quest,
+        expandDescription: Boolean
+    ): List<String> = lines
         .flatMap { expand(it, player, quest, expandDescription) }
         .map { line ->
             line.replaceEach(
