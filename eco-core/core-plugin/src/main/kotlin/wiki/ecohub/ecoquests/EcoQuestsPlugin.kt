@@ -98,8 +98,7 @@ class EcoQuestsPlugin : EcoPlugin() {
         directory = "categories",
         displayName = "categories",
         loader = CategoryLoader(),
-        report = report,
-        options = CategoryOptions(supportsSharing = false)
+        report = report
     )
     private val questCategories = CategoryService(categoryRegistry)
 
@@ -109,7 +108,7 @@ class EcoQuestsPlugin : EcoPlugin() {
         displayName = "quests",
         loader = QuestLoader(keys, questCategories, tasks),
         report = report,
-        options = CategoryOptions(supportsSharing = false, onBeforeReload = wiring::releaseQuests)
+        options = CategoryOptions(onBeforeReload = wiring::releaseQuests)
     )
     private val quests = QuestService(questRegistry)
 
