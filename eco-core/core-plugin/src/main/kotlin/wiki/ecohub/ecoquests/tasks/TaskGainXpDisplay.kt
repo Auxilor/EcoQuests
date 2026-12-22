@@ -66,7 +66,7 @@ class TaskGainXpDisplay(
             val total = gained.get(key) { 0.0 } + event.amount
             gained.put(key, total)
 
-            plugin.scheduler.on(player).run {
+            plugin.scheduler.onEntity(player).run {
                 show(player, task, display, total)
             }
         }

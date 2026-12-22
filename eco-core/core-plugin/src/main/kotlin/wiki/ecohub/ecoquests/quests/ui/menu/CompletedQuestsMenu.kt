@@ -54,7 +54,7 @@ class CompletedQuestsMenu(
             addCustomSlots(config, "completed-gui")
 
             onClose { event, _ ->
-                plugin.scheduler.on(event.player).run {
+                plugin.scheduler.onEntity(event.player).run {
                     navigation.reopen(event.player as Player)
                 }
             }
