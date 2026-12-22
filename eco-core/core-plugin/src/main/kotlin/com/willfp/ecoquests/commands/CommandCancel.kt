@@ -18,6 +18,11 @@ object CommandCancel : PluginCommand(
         val player = sender as Player
         val quest = notifyNull(Quests[args.getOrNull(0)], "invalid-quest")
 
+        if (quest.isGlobal) {
+            sender.sendMessage(plugin.langYml.getMessage("cannot-cancel-global"))
+            return
+        }
+
         if (!quest.hasActive(player)) {
             sender.sendMessage(plugin.langYml.getMessage("quest-not-active"))
             return
@@ -37,7 +42,7 @@ object CommandCancel : PluginCommand(
         if (args.size == 1 && sender is Player) {
             StringUtil.copyPartialMatches(
                 args[0],
-                Quests.getActiveQuests(sender).map { it.id },
+                Quests.getLimitedQuests(sender).map { it.id },
                 completions
             )
         }

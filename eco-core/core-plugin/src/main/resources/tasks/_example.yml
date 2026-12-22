@@ -10,6 +10,8 @@
 # The description of the task.
 # %xp% - The amount of XP the player has in this task
 # %required-xp% - The amount of XP required to complete this task
+# %contribution% - The XP the player has added to this task, in a global quest
+# %contribution_percent% - How much of the task that is, as a percentage
 description: "&fBreak stone blocks (&a%xp%&8/&a%required-xp%&f)"
 
 # An XP gain method takes a trigger, a multiplier, conditions, and filters.

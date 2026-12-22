@@ -18,13 +18,15 @@ object CommandStart : PluginCommand(
         val player = notifyPlayerRequired(args.getOrNull(0), "invalid-player")
         val quest = notifyNull(Quests[args.getOrNull(1)], "invalid-quest")
 
-        if (quest.hasCompleted(player)) {
-            sender.sendMessage(plugin.langYml.getMessage("cannot-start-completed"))
-            return
+        val refusal = when {
+            quest.isGlobal -> "cannot-start-global"
+            quest.hasCompleted(player) -> "cannot-start-completed"
+            quest.hasStarted(player) -> "already-started"
+            else -> null
         }
 
-        if (quest.hasStarted(player)) {
-            sender.sendMessage(plugin.langYml.getMessage("already-started"))
+        if (refusal != null) {
+            sender.sendMessage(plugin.langYml.getMessage(refusal))
             return
         }
 

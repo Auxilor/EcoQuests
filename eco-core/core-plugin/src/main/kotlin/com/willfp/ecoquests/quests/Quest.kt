@@ -23,6 +23,8 @@ import com.willfp.ecoquests.api.event.PlayerQuestCompleteEvent
 import com.willfp.ecoquests.api.event.PlayerQuestStartEvent
 import com.willfp.ecoquests.categories.Categories
 import com.willfp.ecoquests.categories.Category
+import com.willfp.ecoquests.global.Contribution
+import com.willfp.ecoquests.global.GlobalQuest
 import com.willfp.ecoquests.gui.QuestsGUI
 import com.willfp.ecoquests.tasks.Task
 import com.willfp.ecoquests.tasks.TaskTemplate
@@ -67,6 +69,14 @@ class Quest(
 
     val autoStarts = config.getBool("auto-start")
 
+    /**
+     * The progress shared by the whole server, or null if every player has their own.
+     */
+    val global: GlobalQuest? = if (config.getBoolOrNull("global") == true) GlobalQuest(this) else null
+
+    val isGlobal: Boolean
+        get() = global != null
+
     private val guiItem = Items.lookup(config.getString("gui.item")).item
 
     private val startedGuiItem = config.getItemOrDefault(path = "gui.started-item", default = guiItem)
@@ -76,7 +86,7 @@ class Quest(
     private val lockedGuiItem = config.getItemOrDefault(path = "gui.locked-item", default = guiItem)
 
     private fun guiItemFor(player: Player) = when {
-        hasCompleted(player) -> completedGuiItem
+        hasCompleted(player) || global?.isComplete == true -> completedGuiItem
         hasStarted(player) -> startedGuiItem
         !meetsStartConditions(player) -> lockedGuiItem
         else -> guiItem
@@ -326,7 +336,8 @@ class Quest(
                     .formatEco(it)
             }
         }
-    ) + (1..tasks.size.coerceAtLeast(taskAmount)).flatMap { taskPlaceholders(it) }
+    ) + global?.let { globalPlaceholders(it) }.orEmpty() +
+        (1..tasks.size.coerceAtLeast(taskAmount)).flatMap { taskPlaceholders(it) }
 
     private val allPlaceholders: List<RegistrablePlaceholder>
         get() = placeholders + (availableTasks + tasks).flatMap { it.placeholders }
@@ -337,20 +348,49 @@ class Quest(
                 tasks.getOrNull(number - 1)?.let { value(it, player) }.orEmpty()
             }
 
-        return listOf(
+        fun contribution(suffix: String, value: (Contribution) -> Double) =
+            placeholder(suffix) { task, player ->
+                value(task.global?.getContribution(player) ?: Contribution.NONE).toNiceString()
+            }.takeIf { isGlobal }
+
+        return listOfNotNull(
             placeholder("required_xp") { task, player -> task.getExperienceRequired(player).toNiceString() },
             placeholder("xp") { task, player -> task.getExperience(player).toNiceString() },
             placeholder("description") { task, player -> task.getDescription(player) },
             placeholder("completed") { task, player -> task.hasCompleted(player).toNiceString() },
-            placeholder("completed_description") { task, player -> task.getCompletedDescription(player) }
+            placeholder("completed_description") { task, player -> task.getCompletedDescription(player) },
+            contribution("contribution") { it.xp },
+            contribution("contribution_percent") { it.percent }
         )
     }
+
+    private fun globalPlaceholders(globalQuest: GlobalQuest): List<RegistrablePlaceholder> = listOf(
+        PlayerPlaceholder(plugin, "quest_${id}_contributed") {
+            globalQuest.hasContributed(it).toNiceString()
+        },
+
+        PlayerPlaceholder(plugin, "quest_${id}_contribution") {
+            globalQuest.getContribution(it).xp.toNiceString()
+        },
+
+        PlayerPlaceholder(plugin, "quest_${id}_contribution_percent") {
+            globalQuest.getContribution(it).percent.toNiceString()
+        }
+    )
 
     override fun onRegister() {
         allPlaceholders.forEach { it.register() }
 
         for (task in tasks) {
             task.bind()
+        }
+
+        initGlobalStartTime()
+    }
+
+    private fun initGlobalStartTime() {
+        if (isGlobal && ServerProfile.load().read(lastResetTimeKey) == 0) {
+            ServerProfile.load().write(lastResetTimeKey, currentTimeMinutes)
         }
     }
 
@@ -375,7 +415,8 @@ class Quest(
     }
 
     fun hasActive(player: OfflinePlayer): Boolean {
-        return hasStarted(player) && !hasCompleted(player)
+        val isRunning = global?.isComplete != true
+        return isRunning && hasStarted(player) && !hasCompleted(player)
     }
 
     // Progress from an older epoch is stale, so a reset doesn't have to clear it
@@ -399,6 +440,10 @@ class Quest(
         autoStarts && !hasStarted(player) && meetsStartConditions(player)
 
     fun hasStarted(player: OfflinePlayer): Boolean {
+        if (isGlobal) {
+            return player.player?.let { meetsStartConditions(it) } != false
+        }
+
         return player.profile.read(hasStartedKey)
             && player.profile.read(startedEpochKey) == resetEpoch
     }
@@ -406,6 +451,7 @@ class Quest(
     fun reset(player: OfflinePlayer) {
         player.profile.write(hasStartedKey, false)
         player.profile.write(hasCompletedKey, false)
+        global?.forgetContribution(player)
 
         for (task in tasks) {
             task.reset(player)
@@ -454,7 +500,7 @@ class Quest(
     }
 
     fun start(player: Player) {
-        if (hasStarted(player) || hasCompleted(player)) {
+        if (isGlobal || hasStarted(player) || hasCompleted(player)) {
             return
         }
 
@@ -472,6 +518,10 @@ class Quest(
     }
 
     fun getTimeSinceStart(player: OfflinePlayer): Int {
+        if (isGlobal) {
+            return currentTimeMinutes - ServerProfile.load().read(lastResetTimeKey)
+        }
+
         return currentTimeMinutes - player.profile.read(startedTimeKey)
     }
 
@@ -520,13 +570,20 @@ class Quest(
         ServerProfile.load().write(lastResetTimeKey, currentTimeMinutes)
         resetForAllPlayers()
 
+        replaceTasks(availableTasks.randomlyPick(taskAmount))
+
+        // Save new tasks
+        saveTasks()
+    }
+
+    private fun replaceTasks(newTasks: List<Task>) {
         // Unbind old tasks
         for (task in tasks) {
             task.unbind()
             task.placeholders.forEach { it.unregister() }
         }
 
-        tasks = availableTasks.randomlyPick(taskAmount)
+        tasks = newTasks
 
         allPlaceholders.forEach { it.register() }
 
@@ -534,12 +591,45 @@ class Quest(
         for (task in tasks) {
             task.bind()
         }
-
-        // Save new tasks
-        saveTasks()
     }
 
+    /**
+     * Fetch the shared state of a global quest again, so that progress and resets on other
+     * servers show here. Blocks on the database.
+     */
+    internal fun refreshGlobal() {
+        val globalQuest = global ?: return
+        val profile = ServerProfile.load()
+
+        for (key in listOf(lastResetTimeKey, resetEpochKey, savedTasksKey)) {
+            profile.invalidate(key)
+            profile.read(key)
+        }
+
+        globalQuest.refresh()
+    }
+
+    /**
+     * Use the tasks another server picked when it reset this global quest.
+     */
+    internal fun adoptSavedTasks() {
+        if (!isGlobal || taskAmount == availableTasks.size) {
+            return
+        }
+
+        if (ServerProfile.load().read(savedTasksKey) != tasks.serialize()) {
+            loadTasks()
+                ?.takeIf { it.serialize() != tasks.serialize() }
+                ?.let { replaceTasks(it) }
+        }
+    }
+
+    /**
+     * Contributors to a global quest are still owed their rewards if the goal was reached just
+     * before the reset.
+     */
     fun resetForAllPlayers() {
+        global?.finishIfComplete()
         ServerProfile.load().write(resetEpochKey, resetEpoch + 1)
     }
 
@@ -575,10 +665,10 @@ class Quest(
         }
     }
 
+    private fun List<Task>.serialize(): List<String> = map { "${it.template.id}:${it.xpExpr}" }
+
     private fun saveTasks(tasks: List<Task> = this.tasks) {
-        val serialized = tasks.map {
-            "${it.template.id}:${it.xpExpr}"
-        }
+        val serialized = tasks.serialize()
 
         val profile = ServerProfile.load()
 
@@ -601,11 +691,11 @@ class Quest(
         return false
     }
 
-    private fun complete(player: Player) {
+    internal fun complete(player: Player, epoch: Int = resetEpoch) {
         player.profile.write(hasCompletedKey, true)
         player.profile.write(completedTimeKey, currentTimeMinutes)
-        player.profile.write(completedEpochKey, resetEpoch)
-        rewards?.trigger(player.toDispatcher())
+        player.profile.write(completedEpochKey, epoch)
+        rewards?.trigger((global?.getContribution(player) ?: Contribution.NONE).createTrigger(player))
 
         Bukkit.getPluginManager().callEvent(PlayerQuestCompleteEvent(player, this))
         category?.checkAndComplete(player)
@@ -625,12 +715,15 @@ class Quest(
         player: Player,
         expandDescription: Boolean
     ): List<String> {
+        val contribution = global?.getContribution(player) ?: Contribution.NONE
         val quest = this // I just hate the @ notation kotlin uses
         fun String.addPlaceholders() = this
             .replace("%quest%", quest.name)
             .replace("%category%", quest.category?.name ?: plugin.langYml.getString("no-category"))
             .replace("%time_until_reset%", formatDuration(quest.minutesUntilReset))
             .replace("%time_since%", getTimeSincePlaceholder(player))
+            .replace("%contribution%", contribution.xp.toNiceString())
+            .replace("%contribution_percent%", contribution.percent.toNiceString())
 
         // Replace multi-line placeholders.
         val processed = strings.flatMap { s ->
