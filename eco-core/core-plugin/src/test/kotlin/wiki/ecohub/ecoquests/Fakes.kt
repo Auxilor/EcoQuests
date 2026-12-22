@@ -44,17 +44,29 @@ fun gui(
     showsCompleted: Boolean = false
 ) = QuestGuiSettings(isEnabled, isAlways, hidesLocked, showsCompleted, position = null)
 
-@Suppress("LongParameterList")
-fun quest(
-    id: String = "miner",
-    category: QuestCategory? = null,
-    pool: List<TaskTemplate> = listOf(template()),
+fun rules(
+    pool: List<TaskOption> = options(template()),
     taskAmount: Int = pool.size,
     resetTime: Int = -1,
     schedule: QuestResetSchedule? = null,
-    autoStarts: Boolean = false,
-    gui: QuestGuiSettings = gui(),
-    xp: String = "10"
+    autoStarts: Boolean = false
+) = QuestRules(
+    announcesStart = false,
+    autoStarts = autoStarts,
+    resetTime = resetTime,
+    resetSchedule = schedule,
+    pool = pool,
+    taskAmount = taskAmount
+)
+
+/** Every one of [tasks], each needing [xp]. */
+fun options(vararg tasks: TaskTemplate, xp: String = "10"): List<TaskOption> = tasks.map { TaskOption(it, xp) }
+
+fun quest(
+    id: String = "miner",
+    category: QuestCategory? = null,
+    rules: QuestRules = rules(),
+    gui: QuestGuiSettings = gui()
 ): Quest = Quest(
     id = id,
     category = category,
@@ -65,14 +77,7 @@ fun quest(
         gui = gui,
         look = mockk()
     ),
-    rules = QuestRules(
-        announcesStart = false,
-        autoStarts = autoStarts,
-        resetTime = resetTime,
-        resetSchedule = schedule,
-        pool = pool.map { TaskOption(it, xp) },
-        taskAmount = taskAmount
-    ),
+    rules = rules,
     effects = QuestEffects(rewards = null, start = null, startConditions = mockk()),
     keys = QuestKeys(
         started = StateKeys(mockk(), mockk(), mockk()),

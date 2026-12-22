@@ -23,7 +23,7 @@ class ApiAdaptersTest {
 
     @Test
     fun `task xp is given and read`() {
-        val miner = quest("miner", pool = listOf(mine))
+        val miner = quest("miner", rules = rules(pool = options(mine)))
         val services = TestServices(miner)
         val api: TaskProgressManager = TaskProgressAdapter(services.quests, services.rotation, services.taskProgress)
         services.progress.start(services.player, miner)
@@ -40,7 +40,7 @@ class ApiAdaptersTest {
 
     @Test
     fun `unused task reads empty`() {
-        val miner = quest("miner", pool = listOf(mine))
+        val miner = quest("miner", rules = rules(pool = options(mine)))
         val services = TestServices(miner)
         val api: TaskProgressManager = TaskProgressAdapter(services.quests, services.rotation, services.taskProgress)
 
@@ -69,7 +69,7 @@ class ApiAdaptersTest {
 
     @Test
     fun `only resettable quests reset`() {
-        val daily = quest("daily", resetTime = 60)
+        val daily = quest("daily", rules = rules(resetTime = 60))
         val forever = quest("forever")
         val services = TestServices(daily, forever)
         val api: QuestResetsManager = QuestResetsAdapter(services.quests, services.resets)

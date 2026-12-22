@@ -78,7 +78,7 @@ class TaskProgressServiceTest {
 
     @Test
     fun `requirement under 1 is 1`() {
-        val broken = quest("broken", xp = "0")
+        val broken = quest("broken", rules = rules(pool = options(template(), xp = "0")))
         val services = TestServices(broken)
         val task = services.rotation.tasksOf(broken).single()
 

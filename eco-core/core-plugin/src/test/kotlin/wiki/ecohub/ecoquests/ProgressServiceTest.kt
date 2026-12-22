@@ -10,7 +10,7 @@ import org.junit.jupiter.api.extension.ExtendWith
 
 @ExtendWith(MainThread::class)
 class ProgressServiceTest {
-    private val miner = quest("miner", pool = listOf(template("mine"), template("dig")))
+    private val miner = quest("miner", rules = rules(pool = options(template("mine"), template("dig"))))
     private val services = TestServices(miner)
     private val player = services.player
 

@@ -11,7 +11,7 @@ import java.time.Duration
 class ResetServiceTest {
     @Test
     fun `timer reset when due`() {
-        val daily = quest(resetTime = 60)
+        val daily = quest(rules = rules(resetTime = 60))
         val services = TestServices(daily)
         services.fake.lastResets[daily.keys] = minuteOf(NOW) - 30
 
@@ -39,7 +39,8 @@ class ResetServiceTest {
 
     @Test
     fun `schedule resets once a period`() {
-        val daily = quest(schedule = parseResetSchedule(type = "daily", time = "06:00", day = null, timezone = "UTC"))
+        val schedule = parseResetSchedule(type = "daily", time = "06:00", day = null, timezone = "UTC")
+        val daily = quest(rules = rules(schedule = schedule))
         val services = TestServices(daily)
 
         services.resets.resetIfNeeded(daily)
@@ -52,7 +53,7 @@ class ResetServiceTest {
     @Test
     fun `reset picks tasks again`() {
         val pool = listOf(template("a"), template("b"))
-        val rotating = quest(pool = pool, taskAmount = 1, resetTime = 60)
+        val rotating = quest(rules = rules(pool = options(*pool.toTypedArray()), taskAmount = 1, resetTime = 60))
         val services = TestServices(rotating)
         services.fake.saved.clear()
 

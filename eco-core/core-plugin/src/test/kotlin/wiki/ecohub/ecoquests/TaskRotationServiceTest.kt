@@ -10,7 +10,7 @@ class TaskRotationServiceTest {
 
     @Test
     fun `full pool keeps config order`() {
-        val miner = quest(pool = pool)
+        val miner = quest(rules = rules(pool = options(*pool.toTypedArray())))
         val services = TestServices(miner)
 
         assertEquals(listOf("a", "b", "c"), services.rotation.tasksOf(miner).map { it.template.id })
@@ -19,7 +19,7 @@ class TaskRotationServiceTest {
 
     @Test
     fun `picks and saves the amount`() {
-        val miner = quest(pool = pool, taskAmount = 2)
+        val miner = quest(rules = rules(pool = options(*pool.toTypedArray()), taskAmount = 2))
         val services = TestServices(miner)
         val picked = services.rotation.tasksOf(miner)
 
@@ -29,7 +29,7 @@ class TaskRotationServiceTest {
 
     @Test
     fun `saved choice is restored`() {
-        val miner = quest(pool = pool, taskAmount = 1)
+        val miner = quest(rules = rules(pool = options(*pool.toTypedArray()), taskAmount = 1))
         val services = TestServices(miner)
         services.fake.saved[miner.keys] = listOf("c:10")
 
@@ -40,7 +40,7 @@ class TaskRotationServiceTest {
 
     @Test
     fun `saved outside pool is redrawn`() {
-        val miner = quest(pool = pool, taskAmount = 1)
+        val miner = quest(rules = rules(pool = options(*pool.toTypedArray()), taskAmount = 1))
         val services = TestServices(miner)
         services.fake.saved[miner.keys] = listOf("c:99")
 
@@ -51,7 +51,7 @@ class TaskRotationServiceTest {
 
     @Test
     fun `resettable keeps saved tasks`() {
-        val miner = quest(pool = pool, taskAmount = 1, resetTime = 60)
+        val miner = quest(rules = rules(pool = options(*pool.toTypedArray()), taskAmount = 1, resetTime = 60))
         val services = TestServices(miner)
         services.fake.saved[miner.keys] = listOf("broken", "c:99")
 
@@ -62,7 +62,7 @@ class TaskRotationServiceTest {
 
     @Test
     fun `task of finds tasks in use`() {
-        val miner = quest(pool = pool, taskAmount = 1)
+        val miner = quest(rules = rules(pool = options(*pool.toTypedArray()), taskAmount = 1))
         val services = TestServices(miner)
         services.fake.saved[miner.keys] = listOf("b:10")
         services.rotation.load(listOf(miner))
@@ -74,7 +74,7 @@ class TaskRotationServiceTest {
 
     @Test
     fun `release saves and empties`() {
-        val miner = quest(pool = pool)
+        val miner = quest(rules = rules(pool = options(*pool.toTypedArray())))
         val services = TestServices(miner)
 
         services.rotation.release()

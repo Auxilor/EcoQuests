@@ -16,7 +16,11 @@ class ApiModelTest {
     @Test
     fun `quest shows its config`() {
         val mining = category("mining")
-        val miner = quest("miner", category = mining, pool = listOf(template("a"), template("b")), taskAmount = 1)
+        val miner = quest(
+            "miner",
+            category = mining,
+            rules = rules(pool = options(template("a"), template("b")), taskAmount = 1)
+        )
 
         assertEquals("Miner", miner.name)
         assertEquals("mining", miner.categoryId)

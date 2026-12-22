@@ -8,8 +8,8 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class StartServiceTest {
-    private val first = quest("first", autoStarts = true)
-    private val second = quest("second", autoStarts = true)
+    private val first = quest("first", rules = rules(autoStarts = true))
+    private val second = quest("second", rules = rules(autoStarts = true))
     private val manual = quest("manual")
     private val services = TestServices(first, second, manual)
     private val player = services.player
