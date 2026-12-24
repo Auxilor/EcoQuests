@@ -169,7 +169,7 @@ global: true # Leave out or set to false for a normal quest.
 - **No start needed:** global quests are always running, so `auto-start`, `announce-start` and `start-effects` do nothing. They can't be started or cancelled, and don't count towards `max-active-quests`.
 - **Start-conditions:** a player only earns XP for the quest while they meet its `start-conditions`.
 - **Offline players:** a player who is offline when the quest completes gets the rewards when they next join, even if the quest has reset since then.
-- **Task effects:** a task's `on-complete` effects run for the player who finishes the task.
+- **Task effects:** a task's `on-complete` effects run for the player who finishes the task. If players on different servers finish it together, they can take a few seconds and run for one of those players.
 - **Resets:** `reset-time`, `reset-schedule` and `/ecoquests reset` clear the shared progress. For a quest that never resets, use `/ecoquests resetplayer all <quest>`.
 - **Several servers:** servers on the same eco database share the progress, which can take a few seconds to show on the others. Set `use-local-storage` to true in [config.yml](plugin-config) to keep it separate.
 
