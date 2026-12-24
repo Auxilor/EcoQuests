@@ -238,7 +238,8 @@ class Quest(
         } else {
             // If taskAmount is less than availableTasks.size then tasks are selected and ordered randomly,
             // and the selection is kept until the quest resets.
-            (loadTasks()?.takeIf { isResettable || it.isInPool() } ?: availableTasks.randomlyPick(taskAmount))
+            (loadTasks()?.takeIf { isResettable || it.isInPool() }
+                ?: availableTasks.randomlyPick(taskAmount, taskPicker(boundTasksEpoch)))
                 .also { saveTasks(it) }
         }
     }
