@@ -44,6 +44,7 @@ import org.bukkit.Bukkit
 import org.bukkit.OfflinePlayer
 import org.bukkit.entity.Player
 import java.time.Instant
+import kotlin.random.Random
 
 val currentTimeMinutes: Int
     get() = (System.currentTimeMillis() / 1000 / 60).toInt()
@@ -589,8 +590,11 @@ class Quest(
         // online and offline, every time a quest reset. The time is kept for
         // minutesUntilReset, which still schedules off the clock.
         ServerProfile.load().write(lastResetTimeKey, currentTimeMinutes)
-        startNextEpoch(availableTasks.randomlyPick(taskAmount))
+        startNextEpoch { availableTasks.randomlyPick(taskAmount, taskPicker(it)) }
     }
+
+    private fun taskPicker(epoch: Int): Random =
+        if (isGlobal) Random("$id:$epoch".hashCode()) else Random
 
     private fun replaceTasks(newTasks: List<Task>) {
         // Unbind old tasks
@@ -648,14 +652,16 @@ class Quest(
      * before the reset.
      */
     fun resetForAllPlayers() {
-        startNextEpoch(tasks)
+        startNextEpoch { tasks }
     }
 
-    private fun startNextEpoch(nextTasks: List<Task>) {
+    private fun startNextEpoch(pickTasks: (epoch: Int) -> List<Task>) {
         global?.finishIfComplete()
 
         val epoch = maxOf(a = resetEpoch, b = sharedRound?.takeIf { isGlobal }?.epoch ?: 0) + 1
         ServerProfile.load().write(resetEpochKey, epoch)
+
+        val nextTasks = pickTasks(epoch)
 
         if (nextTasks !== tasks) {
             replaceTasks(nextTasks)
