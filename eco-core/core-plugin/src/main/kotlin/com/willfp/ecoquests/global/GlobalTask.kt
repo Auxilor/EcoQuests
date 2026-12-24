@@ -20,8 +20,6 @@ import kotlin.math.max
 private const val NO_EPOCH = -1
 private const val SYNCS_BEFORE_COMPLETING = 2
 
-private const val ROUNDING_TOLERANCE = 1e-6
-
 /**
  * The progress every player shares in one task of a global quest.
  */
@@ -90,10 +88,12 @@ class GlobalTask internal constructor(private val task: Task) {
         Contribution.fromGoal(xp = contributedXp(player), goal = creditedGoal)
 
     /**
-     * Add [amount] from [player] to the shared progress. XP over the goal isn't credited to them.
+     * Add [amount] from [player] to the shared progress. XP over the goal isn't credited to them,
+     * and neither is XP for a task that a reset has replaced since it was earned.
      */
     internal fun contribute(player: Player, amount: Double) {
-        val required = requiredXp?.takeIf { amount > 0 && !isReached(xp, it) }
+        val canProgress = amount > 0 && task in task.quest.tasks
+        val required = if (canProgress) requiredXp?.takeIf { !isReached(xp, it) } else null
 
         if (required == null || !task.quest.hasActive(player)) {
             return
@@ -121,10 +121,13 @@ class GlobalTask internal constructor(private val task: Task) {
 
     /**
      * Complete the task if servers only reached the goal together, so no player finished it.
-     * One server does this, for the last player who contributed there.
+     * One server does this, for the last player who contributed there. If it has none online, the
+     * next server takes over.
      */
     internal fun completeIfReachedTogether() {
-        if (syncsUncompleted < SYNCS_BEFORE_COMPLETING || !isAwaitingCompletion || !shares.isLeading) {
+        val turn = shares.turn
+
+        if (turn == null || syncsUncompleted < SYNCS_BEFORE_COMPLETING * (turn + 1) || !isAwaitingCompletion) {
             return
         }
 
@@ -164,8 +167,6 @@ class GlobalTask internal constructor(private val task: Task) {
 
         syncsUncompleted = if (xp > 0 && isAwaitingCompletion) syncsUncompleted + 1 else 0
     }
-
-    private fun isReached(xp: Double, required: Double): Boolean = xp >= required - ROUNDING_TOLERANCE
 
     private fun evaluateGoal(): Double? {
         val required = evaluateExpression(task.xpExpr, placeholderContext())

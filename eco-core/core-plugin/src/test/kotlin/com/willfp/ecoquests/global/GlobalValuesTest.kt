@@ -2,7 +2,9 @@ package com.willfp.ecoquests.global
 
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class GlobalValuesTest {
     @Test
@@ -65,6 +67,18 @@ class GlobalValuesTest {
         }
 
         assertEquals(expected = (10 until 20).toList(), actual = unclaimed.map { GlobalXp.parse(it)?.epoch })
+    }
+
+    @Test
+    fun `tiny goal needs xp`() {
+        assertFalse(isReached(xp = 0.0, required = 0.0000005))
+        assertTrue(isReached(xp = 0.0000005, required = 0.0000005))
+    }
+
+    @Test
+    fun `rounding still reaches goal`() {
+        assertTrue(isReached(xp = 99.9999999, required = 100.0))
+        assertFalse(isReached(xp = 99.9, required = 100.0))
     }
 
     @Test

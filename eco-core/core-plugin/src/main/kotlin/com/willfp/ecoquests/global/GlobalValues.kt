@@ -1,8 +1,17 @@
 package com.willfp.ecoquests.global
 
+import kotlin.math.min
+
 private const val SEPARATOR = ":"
 private const val GOAL_PARTS = 3
 private const val MAX_SAVED_EPOCHS = 10
+private const val ROUNDING_TOLERANCE = 1e-6
+
+/**
+ * If [xp] reaches [required], allowing for rounding in summed XP. No XP never reaches a goal above 0.
+ */
+internal fun isReached(xp: Double, required: Double): Boolean =
+    xp >= required - ROUNDING_TOLERANCE * min(a = required, b = 1.0)
 
 /**
  * XP earned towards a global task in one reset epoch, saved as a single value so that the

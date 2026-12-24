@@ -30,10 +30,10 @@ internal class GlobalShares(private val quest: Quest, private val keyPrefix: Str
         get() = GlobalServers.allIds.sumOf { read(it) }
 
     /**
-     * If this server is the one that acts for every server that added XP.
+     * This server's place among the servers that added XP, from 0, or null if it added none.
      */
-    val isLeading: Boolean
-        get() = GlobalServers.allIds.filter { read(it) > 0 }.minOrNull() == GlobalServers.localId
+    val turn: Int?
+        get() = GlobalServers.allIds.filter { read(it) > 0 }.sorted().indexOf(GlobalServers.localId).takeIf { it >= 0 }
 
     /**
      * Add up to [amount] to this server's share, which can't go over [capacity]. Returns what was
