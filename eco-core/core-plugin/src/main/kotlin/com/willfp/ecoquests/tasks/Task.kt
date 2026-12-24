@@ -10,6 +10,8 @@ import com.willfp.eco.util.formatEco
 import com.willfp.eco.util.toNiceString
 import com.willfp.ecoquests.api.event.PlayerTaskCompleteEvent
 import com.willfp.ecoquests.api.event.PlayerTaskExpGainEvent
+import com.willfp.ecoquests.global.Contribution
+import com.willfp.ecoquests.global.GlobalTask
 import com.willfp.ecoquests.plugin
 import com.willfp.ecoquests.quests.Quest
 import com.willfp.libreforge.counters.Accumulator
@@ -69,6 +71,11 @@ class Task(
         LEGACY_EPOCH
     )
 
+    /**
+     * The progress shared by the whole server, or null if the quest is not global.
+     */
+    val global: GlobalTask? = if (quest.isGlobal) GlobalTask(this) else null
+
     private val xpGainMethods = template.xpGainMethods.map { it.clone() }
 
     internal val gainXpDisplay = TaskGainXpSettings(
@@ -106,7 +113,17 @@ class Task(
         PlayerPlaceholder(plugin, "${quest.id}_task_${template.id}_completed") {
             hasCompleted(it).toNiceString()
         }
-    )
+    ) + global?.let { globalTask ->
+        listOf(
+            PlayerPlaceholder(plugin, "${quest.id}_task_${template.id}_contribution") {
+                globalTask.getContribution(it).xp.toNiceString()
+            },
+
+            PlayerPlaceholder(plugin, "${quest.id}_task_${template.id}_contribution_percent") {
+                globalTask.getContribution(it).percent.toNiceString()
+            }
+        )
+    }.orEmpty()
 
     fun bind() {
         for (counter in xpGainMethods) {
@@ -132,15 +149,16 @@ class Task(
         player.profile.read(epochKey).let { it != LEGACY_EPOCH && it != quest.resetEpoch }
 
     fun hasCompleted(player: OfflinePlayer): Boolean =
-        quest.hasStarted(player) && !hasStaleProgress(player) && player.profile.read(hasCompletedKey)
+        global?.isComplete
+            ?: (quest.hasStarted(player) && !hasStaleProgress(player) && player.profile.read(hasCompletedKey))
 
     fun getExperienceRequired(player: Player): Double {
-        if (hasStaleProgress(player)) {
+        if (global == null && hasStaleProgress(player)) {
             reset(player)
         }
 
-        val required = player.profile.read(xpRequiredKey)
-        val cachedExpr = player.profile.read(xpExprKey)
+        val required = if (global == null) player.profile.read(xpRequiredKey) else global.requiredXp ?: 1.0
+        val cachedExpr = if (global == null) player.profile.read(xpExprKey) else xpExpr
 
         return if (required <= 0 || cachedExpr != xpExpr) {
             val newRequired = evaluateExpression(xpExpr, placeholderContext(player = player))
@@ -159,7 +177,11 @@ class Task(
     }
 
     fun getExperience(player: OfflinePlayer): Double =
-        if (quest.hasStarted(player) && !hasStaleProgress(player)) player.profile.read(xpKey) else 0.0
+        when {
+            global != null -> min(global.xp, global.requiredXp ?: 0.0)
+            quest.hasStarted(player) && !hasStaleProgress(player) -> player.profile.read(xpKey)
+            else -> 0.0
+        }
 
     /**
      * Gain experience naturally.
@@ -180,6 +202,10 @@ class Task(
      * Give experience directly
      */
     fun giveExperience(player: Player, amount: Double) {
+        if (global != null) {
+            global.contribute(player, amount)
+            return
+        }
 
         if (hasCompleted(player)) {
             return
@@ -202,9 +228,13 @@ class Task(
     }
 
     fun getDescription(player: Player): String {
+        val contribution = global?.getContribution(player) ?: Contribution.NONE
+
         return template.config.getString("description")
             .replace("%xp%", getExperience(player).toNiceString())
             .replace("%required-xp%", getExperienceRequired(player).toNiceString())
+            .replace("%contribution%", contribution.xp.toNiceString())
+            .replace("%contribution_percent%", contribution.percent.toNiceString())
             .formatEco(player)
     }
 

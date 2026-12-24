@@ -1,6 +1,7 @@
 package com.willfp.ecoquests.util
 
 import org.junit.jupiter.api.Test
+import kotlin.random.Random
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
@@ -36,6 +37,13 @@ class ListUtilsTest {
         val saved = listOf("a1", "b1")
 
         assertEquals(expected = saved, actual = fill(saved, pool = listOf("c1"), amount = 1))
+    }
+
+    @Test
+    fun `same seed picks the same`() {
+        val pool = (1..20).toList()
+
+        assertEquals(expected = pool.randomlyPick(5, Random(7)), actual = pool.randomlyPick(5, Random(7)))
     }
 
     @Test

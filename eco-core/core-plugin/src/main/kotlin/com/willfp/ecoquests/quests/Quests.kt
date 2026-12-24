@@ -47,9 +47,17 @@ object Quests : ConfigCategory("quest", "quests") {
 
     fun getMaxActiveQuests(player: Player): Int = MaxActiveQuests.get(player)
 
+    /**
+     * The active quests that count towards the player's limit. Global quests don't.
+     */
+    fun getLimitedQuests(player: Player): List<Quest> {
+        return getActiveQuests(player)
+            .filter { !it.isGlobal }
+    }
+
     fun hasReachedMaxActiveQuests(player: Player): Boolean {
         val max = getMaxActiveQuests(player)
-        return max != -1 && getActiveQuests(player).size >= max
+        return max != -1 && getLimitedQuests(player).size >= max
     }
 
     fun getShownCompletedQuests(player: Player): List<Quest> {

@@ -10,6 +10,13 @@ description: "&7Stretch your legs! Walk around Lumoria and find new places to ex
 
 category: easy # The ID of a category file in /categories/; omit if not using categories
 
+# Optional. If true, the whole server works on this quest together: every player's XP goes towards
+# the same tasks, and everyone who earned any of it gets the rewards when the tasks are done.
+# Players don't need to start global quests, but start-conditions must be met to earn XP.
+# In a global quest, %contribution% and %contribution_percent% are the XP the player added and how
+# much of the quest that is. They work in the description, reward-messages and rewards.
+# global: true
+
 # Options for the /quests GUI
 gui:
   enabled: true # If the quest should be shown in the GUI

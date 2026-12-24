@@ -9,6 +9,7 @@ import com.willfp.eco.util.toNiceString
 import com.willfp.ecoquests.categories.Categories
 import com.willfp.ecoquests.commands.CommandEcoQuests
 import com.willfp.ecoquests.commands.CommandQuests
+import com.willfp.ecoquests.global.GlobalServers
 import com.willfp.ecoquests.gui.PreviousQuestsGUI
 import com.willfp.ecoquests.gui.QuestsGUI
 import com.willfp.ecoquests.integrations.LuckPermsIntegration
@@ -46,6 +47,8 @@ import org.bukkit.event.Listener
 
 internal lateinit var plugin: EcoQuestsPlugin
     private set
+
+private const val GLOBAL_REFRESH_TICKS = 100L
 
 class EcoQuestsPlugin : LibreforgePlugin() {
     init {
@@ -118,8 +121,28 @@ class EcoQuestsPlugin : LibreforgePlugin() {
 
         this.scheduler.global().runTimer(20, 20) {
             for (quest in Quests.values()) {
+                quest.adoptSharedRound()
                 quest.resetIfNeeded()
+                quest.tasks.forEach { it.global?.completeIfReachedTogether() }
+                quest.global?.finishIfComplete()
+                quest.global?.rewardOnlinePlayers()
             }
+        }
+
+        this.scheduler.async().runTimer(GLOBAL_REFRESH_TICKS, GLOBAL_REFRESH_TICKS) {
+            refreshGlobalQuests()
+        }
+    }
+
+    private fun refreshGlobalQuests() {
+        val quests = Quests.values().filter { it.isGlobal }
+
+        if (quests.isEmpty()) return
+
+        GlobalServers.refresh()
+
+        if (GlobalServers.otherIds.isNotEmpty()) {
+            quests.forEach { it.refreshGlobal() }
         }
     }
 
@@ -128,7 +151,7 @@ class EcoQuestsPlugin : LibreforgePlugin() {
 
         val max = Quests.getMaxActiveQuests(player)
         if (max == 0) return
-        var active = if (max == -1) 0 else Quests.getActiveQuests(player).size
+        var active = if (max == -1) 0 else Quests.getLimitedQuests(player).size
         for (quest in Quests.values()) {
             if (max != -1 && active >= max) break
             if (quest.shouldStart(player)) {

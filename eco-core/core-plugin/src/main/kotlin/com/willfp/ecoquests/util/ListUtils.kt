@@ -1,11 +1,13 @@
 package com.willfp.ecoquests.util
 
-fun <T> Collection<T>.randomlyPick(amount: Int): List<T> {
+import kotlin.random.Random
+
+fun <T> Collection<T>.randomlyPick(amount: Int, random: Random = Random): List<T> {
     val list = this.toMutableList()
     val picked = mutableListOf<T>()
 
     repeat(amount.coerceAtMost(list.size)) {
-        val index = (0 until list.size).random()
+        val index = random.nextInt(list.size)
         picked.add(list[index])
         list.removeAt(index)
     }
