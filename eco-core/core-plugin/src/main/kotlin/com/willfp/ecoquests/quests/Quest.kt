@@ -25,6 +25,7 @@ import com.willfp.ecoquests.categories.Categories
 import com.willfp.ecoquests.categories.Category
 import com.willfp.ecoquests.global.Contribution
 import com.willfp.ecoquests.global.GlobalQuest
+import com.willfp.ecoquests.global.GlobalRound
 import com.willfp.ecoquests.gui.QuestsGUI
 import com.willfp.ecoquests.tasks.Task
 import com.willfp.ecoquests.tasks.TaskTemplate
@@ -158,6 +159,18 @@ class Quest(
         0
     )
 
+    private val globalRoundKey = PersistentDataKey(
+        plugin.createNamespacedKey("quest_${id}_global_round"),
+        PersistentDataKeyType.STRING_LIST,
+        emptyList()
+    )
+
+    private val sharedRound: GlobalRound?
+        get() = GlobalRound.parse(ServerProfile.load().read(globalRoundKey))
+
+    @Volatile
+    private var boundTasksEpoch = maxOf(a = sharedRound?.epoch ?: 0, b = ServerProfile.load().read(resetEpochKey))
+
     private val resetTime = config.getInt("reset-time")
 
     private val fixedResetSchedule = config.getSubsectionOrNull("reset-schedule")?.let { scheduleConfig ->
@@ -229,6 +242,12 @@ class Quest(
         }
     }
         private set
+
+    init {
+        if (isGlobal) {
+            saveTasks()
+        }
+    }
 
     private val hasStartedKey = PersistentDataKey(
         plugin.createNamespacedKey("quest_${id}_has_started"),
@@ -395,7 +414,9 @@ class Quest(
     }
 
     override fun onRemove() {
-        saveTasks()
+        if (!isGlobal) {
+            saveTasks()
+        }
 
         allPlaceholders.forEach { it.unregister() }
 
@@ -422,7 +443,7 @@ class Quest(
     // Progress from an older epoch is stale, so a reset doesn't have to clear it
     // player by player. See reset().
     internal val resetEpoch: Int
-        get() = ServerProfile.load().read(resetEpochKey)
+        get() = if (isGlobal) boundTasksEpoch else ServerProfile.load().read(resetEpochKey)
 
     fun hasCompleted(player: OfflinePlayer): Boolean {
         return player.profile.read(hasCompletedKey)
@@ -568,12 +589,7 @@ class Quest(
         // online and offline, every time a quest reset. The time is kept for
         // minutesUntilReset, which still schedules off the clock.
         ServerProfile.load().write(lastResetTimeKey, currentTimeMinutes)
-        resetForAllPlayers()
-
-        replaceTasks(availableTasks.randomlyPick(taskAmount))
-
-        // Save new tasks
-        saveTasks()
+        startNextEpoch(availableTasks.randomlyPick(taskAmount))
     }
 
     private fun replaceTasks(newTasks: List<Task>) {
@@ -596,12 +612,14 @@ class Quest(
     /**
      * Fetch the shared state of a global quest again, so that progress and resets on other
      * servers show here. Blocks on the database.
+     *
+     * The reset time is read last: a new round with the old time would reset the quest twice.
      */
     internal fun refreshGlobal() {
         val globalQuest = global ?: return
         val profile = ServerProfile.load()
 
-        for (key in listOf(lastResetTimeKey, resetEpochKey, savedTasksKey)) {
+        for (key in listOf(globalRoundKey, lastResetTimeKey)) {
             profile.invalidate(key)
             profile.read(key)
         }
@@ -610,18 +628,19 @@ class Quest(
     }
 
     /**
-     * Use the tasks another server picked when it reset this global quest.
+     * Use the epoch and tasks another server picked when it reset this global quest. Its reset
+     * only shows here once this has run, so XP never counts towards the wrong tasks.
      */
-    internal fun adoptSavedTasks() {
-        if (!isGlobal || taskAmount == availableTasks.size) {
-            return
-        }
+    internal fun adoptSharedRound() {
+        val round = sharedRound?.takeIf { isGlobal } ?: return
 
-        if (ServerProfile.load().read(savedTasksKey) != tasks.serialize()) {
-            loadTasks()
+        if (taskAmount != availableTasks.size && round.tasks != tasks.serialize()) {
+            loadTasks(round.tasks)
                 ?.takeIf { it.serialize() != tasks.serialize() }
                 ?.let { replaceTasks(it) }
         }
+
+        boundTasksEpoch = round.epoch
     }
 
     /**
@@ -629,13 +648,28 @@ class Quest(
      * before the reset.
      */
     fun resetForAllPlayers() {
-        global?.finishIfComplete()
-        ServerProfile.load().write(resetEpochKey, resetEpoch + 1)
+        startNextEpoch(tasks)
     }
 
-    private fun loadTasks(): List<Task>? {
-        val serialized = ServerProfile.load().read(savedTasksKey)
+    private fun startNextEpoch(nextTasks: List<Task>) {
+        global?.finishIfComplete()
 
+        val epoch = maxOf(a = resetEpoch, b = sharedRound?.takeIf { isGlobal }?.epoch ?: 0) + 1
+        ServerProfile.load().write(resetEpochKey, epoch)
+
+        if (nextTasks !== tasks) {
+            replaceTasks(nextTasks)
+        }
+
+        boundTasksEpoch = epoch
+        saveTasks()
+    }
+
+    private fun readSavedTasks(): List<String> =
+        sharedRound?.takeIf { isGlobal && it.epoch == boundTasksEpoch }?.tasks
+            ?: ServerProfile.load().read(savedTasksKey)
+
+    private fun loadTasks(serialized: List<String> = readSavedTasks()): List<Task>? {
         if (serialized.isEmpty()) {
             return null
         }
@@ -670,10 +704,18 @@ class Quest(
     private fun saveTasks(tasks: List<Task> = this.tasks) {
         val serialized = tasks.serialize()
 
+        if (isGlobal) {
+            saveIfChanged(globalRoundKey, GlobalRound(boundTasksEpoch, serialized).serialize())
+        } else {
+            saveIfChanged(savedTasksKey, serialized)
+        }
+    }
+
+    private fun saveIfChanged(key: PersistentDataKey<List<String>>, value: List<String>) {
         val profile = ServerProfile.load()
 
-        if (profile.read(savedTasksKey) != serialized) {
-            profile.write(savedTasksKey, serialized)
+        if (profile.read(key) != value) {
+            profile.write(key, value)
         }
     }
 
@@ -691,10 +733,17 @@ class Quest(
         return false
     }
 
+    /**
+     * Complete the quest for [player]. A late reward for an older [epoch] doesn't undo their
+     * completion of the current one.
+     */
     internal fun complete(player: Player, epoch: Int = resetEpoch) {
-        player.profile.write(hasCompletedKey, true)
-        player.profile.write(completedTimeKey, currentTimeMinutes)
-        player.profile.write(completedEpochKey, epoch)
+        if (!hasCompleted(player)) {
+            player.profile.write(hasCompletedKey, true)
+            player.profile.write(completedTimeKey, currentTimeMinutes)
+            player.profile.write(completedEpochKey, epoch)
+        }
+
         rewards?.trigger((global?.getContribution(player) ?: Contribution.NONE).createTrigger(player))
 
         Bukkit.getPluginManager().callEvent(PlayerQuestCompleteEvent(player, this))

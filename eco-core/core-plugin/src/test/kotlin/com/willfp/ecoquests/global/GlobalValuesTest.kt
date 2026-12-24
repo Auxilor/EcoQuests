@@ -44,4 +44,34 @@ class GlobalValuesTest {
         assertNull(GlobalGoal.parse(""))
         assertNull(GlobalGoal.parse("1:100.0"))
     }
+
+    @Test
+    fun `older epochs stay unclaimed`() {
+        val unclaimed = listOf(GlobalXp(epoch = 0, amount = 5.0).serialize())
+            .withXp(GlobalXp(epoch = 1, amount = 2.0))
+            .withXp(GlobalXp(epoch = 1, amount = 3.0))
+
+        assertEquals(
+            expected = listOf(GlobalXp(epoch = 0, amount = 5.0), GlobalXp(epoch = 1, amount = 3.0)),
+            actual = unclaimed.map { GlobalXp.parse(it) }
+        )
+        assertEquals(expected = 1, actual = unclaimed.withoutEpoch(0).size)
+    }
+
+    @Test
+    fun `only recent epochs are kept`() {
+        val unclaimed = (0 until 20).fold(emptyList<String>()) { saved, epoch ->
+            saved.withXp(GlobalXp(epoch, amount = 1.0))
+        }
+
+        assertEquals(expected = (10 until 20).toList(), actual = unclaimed.map { GlobalXp.parse(it)?.epoch })
+    }
+
+    @Test
+    fun `round keeps epoch with tasks`() {
+        val round = GlobalRound(epoch = 4, tasks = listOf("mine:100", "dig:%a:b% * 2"))
+
+        assertEquals(expected = round, actual = GlobalRound.parse(round.serialize()))
+        assertNull(GlobalRound.parse(emptyList()))
+    }
 }

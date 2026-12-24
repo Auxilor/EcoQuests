@@ -13,8 +13,6 @@ import org.bukkit.entity.Player
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
-private const val NO_EPOCH = -1
-
 /**
  * The state of a quest that the whole server completes together.
  *
@@ -29,10 +27,10 @@ class GlobalQuest internal constructor(private val quest: Quest) {
         emptyList()
     )
 
-    private val contributedEpochKey = PersistentDataKey(
-        plugin.createNamespacedKey("quest_${quest.id}_global_contributed_epoch"),
-        PersistentDataKeyType.INT,
-        NO_EPOCH
+    private val unclaimedKey = PersistentDataKey(
+        plugin.createNamespacedKey("quest_${quest.id}_global_unclaimed"),
+        PersistentDataKeyType.STRING_LIST,
+        emptyList()
     )
 
     private val contributionKey = PersistentDataKey(
@@ -47,7 +45,7 @@ class GlobalQuest internal constructor(private val quest: Quest) {
         get() = finishedEpoch(quest.resetEpoch) != null
 
     private val goal: Double
-        get() = quest.tasks.sumOf { it.global?.requiredXp ?: 0.0 }
+        get() = quest.tasks.sumOf { it.global?.creditedGoal ?: 0.0 }
 
     fun hasContributed(player: OfflinePlayer): Boolean =
         getContribution(player).xp > 0
@@ -60,22 +58,19 @@ class GlobalQuest internal constructor(private val quest: Quest) {
         beingRewarded[player.uniqueId] ?: Contribution.fromGoal(xp = xpIn(quest.resetEpoch, player), goal = goal)
 
     /**
-     * Remember that [player] earned [xp] and is owed the rewards of the current epoch. Any reward
-     * still unclaimed from an earlier epoch is given first, since only one epoch is remembered.
+     * Remember that [player] earned [xp] and is owed the rewards of the current epoch. Earlier
+     * epochs stay unclaimed, since another server may have finished one without it showing here yet.
      */
     internal fun recordContribution(player: Player, xp: Double) {
         val epoch = quest.resetEpoch
+        val contributed = GlobalXp(epoch, xpIn(epoch, player) + xp)
 
-        if (player.profile.read(contributedEpochKey) != epoch) {
-            giveUnclaimedRewards(player)
-            player.profile.write(contributedEpochKey, epoch)
-        }
-
-        player.profile.write(contributionKey, GlobalXp(epoch, xpIn(epoch, player) + xp).serialize())
+        player.profile.write(contributionKey, contributed.serialize())
+        player.profile.compute(unclaimedKey) { it.withXp(contributed) }
     }
 
     internal fun forgetContribution(player: OfflinePlayer) {
-        player.profile.write(contributedEpochKey, NO_EPOCH)
+        player.profile.write(unclaimedKey, emptyList())
         player.profile.write(contributionKey, "")
 
         quest.tasks.forEach { it.global?.forgetContribution(player) }
@@ -114,13 +109,14 @@ class GlobalQuest internal constructor(private val quest: Quest) {
     }
 
     private fun giveUnclaimedRewards(player: Player) {
-        val finished = finishedEpoch(player.profile.read(contributedEpochKey)) ?: return
+        for (contributed in player.profile.read(unclaimedKey).mapNotNull { GlobalXp.parse(it) }) {
+            finishedEpoch(contributed.epoch)?.let { reward(player, contributed, it) }
+        }
+    }
 
-        player.profile.write(contributedEpochKey, NO_EPOCH)
-        beingRewarded[player.uniqueId] = Contribution.fromGoal(
-            xp = xpIn(finished.epoch, player),
-            goal = finished.amount
-        )
+    private fun reward(player: Player, contributed: GlobalXp, finished: GlobalXp) {
+        player.profile.compute(unclaimedKey) { it.withoutEpoch(finished.epoch) }
+        beingRewarded[player.uniqueId] = Contribution.fromGoal(xp = contributed.amount, goal = finished.amount)
 
         try {
             quest.complete(player, finished.epoch)

@@ -8,18 +8,22 @@ import com.willfp.eco.core.placeholder.context.placeholderContext
 import com.willfp.eco.util.evaluateExpression
 import com.willfp.ecoquests.api.event.PlayerTaskCompleteEvent
 import com.willfp.ecoquests.plugin
+import com.willfp.ecoquests.runOwned
 import com.willfp.ecoquests.tasks.Task
 import org.bukkit.Bukkit
 import org.bukkit.OfflinePlayer
 import org.bukkit.entity.Player
-import java.util.concurrent.ConcurrentHashMap
+import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.math.max
+
+private const val NO_EPOCH = -1
+private const val SYNCS_BEFORE_COMPLETING = 2
+
+private const val ROUNDING_TOLERANCE = 1e-6
 
 /**
  * The progress every player shares in one task of a global quest.
- *
- * The XP keys are created on load, because eco only moves keys it knows about when an owner
- * changes the data handler.
  */
 class GlobalTask internal constructor(private val task: Task) {
     private val keyPrefix = "${task.quest.id}_task_${task.template.id}_global"
@@ -28,13 +32,21 @@ class GlobalTask internal constructor(private val task: Task) {
 
     private val contributionKey = stringKey("${keyPrefix}_contribution")
 
-    private val xpKeys = ConcurrentHashMap<String, PersistentDataKey<String>>()
+    private val completedEpochKey = PersistentDataKey(
+        plugin.createNamespacedKey("${keyPrefix}_completed_epoch"),
+        PersistentDataKeyType.INT,
+        NO_EPOCH
+    )
+
+    private val shares = GlobalShares(task.quest, keyPrefix)
 
     private val hasWarned = AtomicBoolean()
 
-    init {
-        GlobalServers.allIds.forEach { xpKey(it) }
-    }
+    @Volatile
+    private var lastContributor: UUID? = null
+
+    @Volatile
+    private var syncsUncompleted = 0
 
     /**
      * The XP the task requires, or null if its expression gives no usable amount.
@@ -55,68 +67,86 @@ class GlobalTask internal constructor(private val task: Task) {
             }
         }
 
-    private val otherServersXp: Double
-        get() = GlobalServers.otherIds.sumOf { readXp(it) }
-
     val xp: Double
-        get() = GlobalServers.allIds.sumOf { readXp(it) }
+        get() = shares.total
 
     val isComplete: Boolean
-        get() = requiredXp?.let { xp >= it } == true
+        get() = requiredXp?.let { isReached(xp, it) } == true
+
+    /**
+     * What contributions are a percentage of. Above the required XP only if servers reached the
+     * goal at the same time, so that the percentages still add up to 100.
+     */
+    internal val creditedGoal: Double
+        get() = max(a = requiredXp ?: 0.0, b = xp)
+
+    private val isAwaitingCompletion: Boolean
+        get() = isComplete && ServerProfile.load().read(completedEpochKey) != task.quest.resetEpoch
 
     /**
      * What [player] has contributed since the last reset.
      */
     fun getContribution(player: OfflinePlayer): Contribution =
-        Contribution.fromGoal(xp = contributedXp(player), goal = requiredXp ?: 0.0)
+        Contribution.fromGoal(xp = contributedXp(player), goal = creditedGoal)
 
     /**
      * Add [amount] from [player] to the shared progress. XP over the goal isn't credited to them.
      */
     internal fun contribute(player: Player, amount: Double) {
-        val required = requiredXp?.takeIf { amount > 0 && xp < it }
+        val required = requiredXp?.takeIf { amount > 0 && !isReached(xp, it) }
 
         if (required == null || !task.quest.hasActive(player)) {
             return
         }
 
-        val previous = add(amount)
-        val credited = (required - previous).coerceIn(minimumValue = 0.0, maximumValue = amount)
+        val others = shares.others
+        val credited = shares.add(amount, capacity = required - others)
 
         if (credited <= 0) {
             return
         }
 
+        lastContributor = player.uniqueId
         task.quest.global?.recordContribution(player, credited)
         player.profile.write(
             contributionKey,
             GlobalXp(task.quest.resetEpoch, contributedXp(player) + credited).serialize()
         )
 
-        if (previous + amount >= required) {
-            task.template.onComplete?.trigger(getContribution(player).createTrigger(player))
-
-            Bukkit.getPluginManager().callEvent(PlayerTaskCompleteEvent(player, task.template, task.quest))
-
+        if (isReached(shares.local + others, required)) {
+            complete(player)
             task.quest.global?.finishIfComplete()
         }
     }
 
-    internal fun forgetContribution(player: OfflinePlayer) {
-        player.profile.write(contributionKey, "")
-    }
-
-    private fun add(amount: Double): Double {
-        val epoch = task.quest.resetEpoch
-        val others = otherServersXp
-        var previous = 0.0
-
-        ServerProfile.load().compute(xpKey(GlobalServers.localId)) { saved ->
-            previous = GlobalXp.amountIn(epoch, saved)
-            GlobalXp(epoch, previous + amount).serialize()
+    /**
+     * Complete the task if servers only reached the goal together, so no player finished it.
+     * One server does this, for the last player who contributed there.
+     */
+    internal fun completeIfReachedTogether() {
+        if (syncsUncompleted < SYNCS_BEFORE_COMPLETING || !isAwaitingCompletion || !shares.isLeading) {
+            return
         }
 
-        return previous + others
+        val player = lastContributor?.let { Bukkit.getPlayer(it) }
+            ?: Bukkit.getOnlinePlayers().firstOrNull { contributedXp(it) > 0 }
+
+        player?.runOwned {
+            if (player.isOnline && isAwaitingCompletion) {
+                complete(player)
+            }
+        }
+    }
+
+    private fun complete(player: Player) {
+        ServerProfile.load().write(completedEpochKey, task.quest.resetEpoch)
+        task.template.onComplete?.trigger(getContribution(player).createTrigger(player))
+
+        Bukkit.getPluginManager().callEvent(PlayerTaskCompleteEvent(player, task.template, task.quest))
+    }
+
+    internal fun forgetContribution(player: OfflinePlayer) {
+        player.profile.write(contributionKey, "")
     }
 
     /**
@@ -125,11 +155,17 @@ class GlobalTask internal constructor(private val task: Task) {
     internal fun refresh() {
         val profile = ServerProfile.load()
 
-        for (key in GlobalServers.otherIds.map { xpKey(it) } + goalKey) {
+        shares.refresh()
+
+        for (key in listOf(goalKey, completedEpochKey)) {
             profile.invalidate(key)
             profile.read(key)
         }
+
+        syncsUncompleted = if (xp > 0 && isAwaitingCompletion) syncsUncompleted + 1 else 0
     }
+
+    private fun isReached(xp: Double, required: Double): Boolean = xp >= required - ROUNDING_TOLERANCE
 
     private fun evaluateGoal(): Double? {
         val required = evaluateExpression(task.xpExpr, placeholderContext())
@@ -150,12 +186,6 @@ class GlobalTask internal constructor(private val task: Task) {
 
     private fun contributedXp(player: OfflinePlayer): Double =
         GlobalXp.amountIn(task.quest.resetEpoch, player.profile.read(contributionKey))
-
-    private fun readXp(serverId: String): Double =
-        GlobalXp.amountIn(task.quest.resetEpoch, ServerProfile.load().read(xpKey(serverId)))
-
-    private fun xpKey(serverId: String) =
-        xpKeys.computeIfAbsent(serverId) { stringKey("${keyPrefix}_xp_$it") }
 
     private fun stringKey(name: String) = PersistentDataKey(
         plugin.createNamespacedKey(name),

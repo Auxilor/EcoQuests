@@ -2,6 +2,7 @@ package com.willfp.ecoquests.global
 
 private const val SEPARATOR = ":"
 private const val GOAL_PARTS = 3
+private const val MAX_SAVED_EPOCHS = 10
 
 /**
  * XP earned towards a global task in one reset epoch, saved as a single value so that the
@@ -23,6 +24,29 @@ internal data class GlobalXp(val epoch: Int, val amount: Double) {
          */
         fun amountIn(epoch: Int, value: String): Double =
             parse(value)?.takeIf { it.epoch == epoch }?.amount ?: 0.0
+    }
+}
+
+/**
+ * This list of saved XP with the entry for the epoch of [xp] replaced. Only the newest epochs are
+ * kept, because an epoch that reset before it was finished never pays out.
+ */
+internal fun List<String>.withXp(xp: GlobalXp): List<String> =
+    (withoutEpoch(xp.epoch) + xp.serialize()).takeLast(MAX_SAVED_EPOCHS)
+
+internal fun List<String>.withoutEpoch(epoch: Int): List<String> =
+    filter { GlobalXp.parse(it)?.epoch != epoch }
+
+/**
+ * A reset epoch and the tasks picked for it, saved as a single value so that another server can
+ * never see the new epoch with the old tasks.
+ */
+internal data class GlobalRound(val epoch: Int, val tasks: List<String>) {
+    fun serialize(): List<String> = listOf(epoch.toString()) + tasks
+
+    companion object {
+        fun parse(value: List<String>): GlobalRound? =
+            value.firstOrNull()?.toIntOrNull()?.let { GlobalRound(epoch = it, tasks = value.drop(1)) }
     }
 }
 

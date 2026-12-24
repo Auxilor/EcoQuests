@@ -121,8 +121,9 @@ class EcoQuestsPlugin : LibreforgePlugin() {
 
         this.scheduler.global().runTimer(20, 20) {
             for (quest in Quests.values()) {
-                quest.adoptSavedTasks()
+                quest.adoptSharedRound()
                 quest.resetIfNeeded()
+                quest.tasks.forEach { it.global?.completeIfReachedTogether() }
                 quest.global?.finishIfComplete()
                 quest.global?.rewardOnlinePlayers()
             }
