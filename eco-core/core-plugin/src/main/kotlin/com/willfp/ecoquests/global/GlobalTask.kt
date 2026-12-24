@@ -131,15 +131,18 @@ class GlobalTask internal constructor(private val task: Task) {
             return
         }
 
-        val player = lastContributor?.let { Bukkit.getPlayer(it) }
-            ?: Bukkit.getOnlinePlayers().firstOrNull { contributedXp(it) > 0 }
+        val lastPlayer = lastContributor?.let { Bukkit.getPlayer(it) }
+        val player = lastPlayer?.takeIf { canComplete(it) }
+            ?: Bukkit.getOnlinePlayers().firstOrNull { contributedXp(it) > 0 && canComplete(it) }
 
         player?.runOwned {
-            if (player.isOnline && isAwaitingCompletion) {
+            if (canComplete(player) && isAwaitingCompletion) {
                 complete(player)
             }
         }
     }
+
+    private fun canComplete(player: Player): Boolean = player.isOnline && !plugin.isDisabledIn(player.world)
 
     private fun complete(player: Player) {
         ServerProfile.load().write(completedEpochKey, task.quest.resetEpoch)
