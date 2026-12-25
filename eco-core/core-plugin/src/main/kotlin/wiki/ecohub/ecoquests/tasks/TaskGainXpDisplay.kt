@@ -23,8 +23,8 @@ import wiki.ecohub.game.entity.player.PlayerToggle
 import wiki.ecohub.game.entity.player.asAudience
 import wiki.ecohub.game.sound.PlayableSound
 import wiki.ecohub.ui.display.bossbar.PlayerBossBars
-import wiki.ecohub.ui.display.bossbar.getBossBarColor
-import wiki.ecohub.ui.display.bossbar.getBossBarOverlay
+import wiki.ecohub.ui.display.bossbar.bossBarColorOf
+import wiki.ecohub.ui.display.bossbar.bossBarOverlayOf
 import wiki.ecohub.ui.placeholder.placeholderContext
 import wiki.ecohub.ui.text.formatEco
 import wiki.ecohub.ui.text.toComponent
@@ -48,9 +48,10 @@ class TaskGainXpDisplay(
 
     private val settings = ConcurrentHashMap<Pair<String, String>, TaskGainXpSettings>()
 
-    /** Forgets the resolved settings, so they are read again from the reloaded configs. */
+    /** Reads the settings of every task again, warning about boss bar options that do not exist. */
     fun reload() {
         settings.clear()
+        services.quests.getQuests().flatMap { services.rotation.poolOf(it) }.forEach(::settingsFor)
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -85,8 +86,26 @@ class TaskGainXpDisplay(
                     task.quest.display.gainXp,
                     task.template.gainXp
                 )
-            )
+            ).also { created -> warnAboutBossBar(task, created.config) }
         }
+
+    private fun warnAboutBossBar(task: QuestTask, config: Config) {
+        if (!config.getBool("boss-bar.enabled")) {
+            return
+        }
+
+        val place = "in task ${task.template.id} in quest ${task.quest.id}"
+        val color = config.getString("boss-bar.color")
+        val style = config.getString("boss-bar.style")
+
+        if (bossBarColorOf(color) == null) {
+            plugin.logger.warning("Invalid boss bar color '$color' $place, using ${BossBar.Color.BLUE}")
+        }
+
+        if (bossBarOverlayOf(style) == null) {
+            plugin.logger.warning("Invalid boss bar style '$style' $place, using ${BossBar.Overlay.PROGRESS}")
+        }
+    }
 
     private fun show(player: Player, task: QuestTask, display: TaskGainXpSettings, total: Double) {
         val config = display.config
@@ -129,8 +148,8 @@ class TaskGainXpDisplay(
         }
 
         if (config.getBool("boss-bar.enabled")) {
-            val color = config.getBossBarColor("boss-bar.color", BossBar.Color.BLUE)
-            val overlay = config.getBossBarOverlay("boss-bar.style")
+            val color = bossBarColorOf(config.getString("boss-bar.color")) ?: BossBar.Color.BLUE
+            val overlay = bossBarOverlayOf(config.getString("boss-bar.style")) ?: BossBar.Overlay.PROGRESS
             val name = config.getString("boss-bar.format").format()
 
             PlayerBossBars.showTemporarily(
