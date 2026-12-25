@@ -54,6 +54,10 @@ class TaskGainXpDisplay(
         services.quests.getQuests().flatMap { services.rotation.poolOf(it) }.forEach(::settingsFor)
     }
 
+    /**
+     * Gains close together are shown as one amount. The XP is not given yet here, so a task without
+     * any has just started or reset, and earlier gains no longer count.
+     */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     fun onGain(event: PlayerTaskExpGainEvent) {
         val player = event.player
@@ -64,7 +68,9 @@ class TaskGainXpDisplay(
 
         if (task != null && display != null && isShown(player, task, display, event.amount)) {
             val key = PlayerTask(player = player.uniqueId, quest = task.quest.id, task = task.template.id)
-            val total = gained.get(key) { 0.0 } + event.amount
+            val hasProgress = services.taskProgress.experience(player, task) > 0
+            val earlier = if (hasProgress) gained.get(key) { 0.0 } else 0.0
+            val total = earlier + event.amount
             gained.put(key, total)
 
             plugin.scheduler.onEntity(player).run {
