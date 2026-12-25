@@ -32,11 +32,17 @@ messages:
 
   started-quest: "&fMissão &a%quest% &finiciada para &a%player%&f!"
   reset-quest-for-player: "&fMissão &a%quest% &freiniciada para &a%player%&f!"
+  reset-quest-for-all-players: "&fMissão &a%quest% &freiniciada para todos os jogadores!"
+  reset-all-quests-for-player: "&fTodas as missões reiniciadas para &a%player%&f!"
+  reset-all-quests-for-all-players: "&fTodas as missões reiniciadas para todos os jogadores!"
   reset-quest: "&fMissão &a%quest% &freiniciada!"
   quest-not-resettable: "&cEsta missão não pode ser reiniciada!"
   quest-not-active: "&cVocê não iniciou esta missão!"
+  quest-not-started: "&cEste jogador não iniciou esta missão!"
   cancelled-quest: "&aVocê cancelou a missão &f%quest%&a!"
   exp-added: "&aAdicionado &f%xp% &aXP na missão &f%quest%&a, tarefa &f%task%&a para &f%player%&a!"
+  enabled-progress-messages: "&fVocê &aativou &fas mensagens de progresso das tarefas!"
+  disabled-progress-messages: "&fVocê &cdesativou &fas mensagens de progresso das tarefas!"
 
 no-category: "&7Sem categoria"
 no-recent-quest: "Nenhuma"

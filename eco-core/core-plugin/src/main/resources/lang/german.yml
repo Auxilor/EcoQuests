@@ -32,11 +32,17 @@ messages:
 
   started-quest: "&fQuest &a%quest% &ffür &a%player%&f gestartet!"
   reset-quest-for-player: "&fQuest &a%quest% &ffür &a%player%&f zurückgesetzt!"
+  reset-quest-for-all-players: "&fQuest &a%quest% &ffür alle Spieler zurückgesetzt!"
+  reset-all-quests-for-player: "&fAlle Quests für &a%player%&f zurückgesetzt!"
+  reset-all-quests-for-all-players: "&fAlle Quests für alle Spieler zurückgesetzt!"
   reset-quest: "&fQuest &a%quest% &fzurückgesetzt!"
   quest-not-resettable: "&cDiese Quest kann nicht zurückgesetzt werden!"
   quest-not-active: "&cDu hast diese Quest nicht gestartet!"
+  quest-not-started: "&cDieser Spieler hat diese Quest nicht gestartet!"
   cancelled-quest: "&aDu hast die Quest &f%quest% &aabgebrochen!"
   exp-added: "&aFür &f%player%&a wurden &f%xp% &aXP in Quest &f%quest%&a, Aufgabe &f%task%&a hinzugefügt!"
+  enabled-progress-messages: "&fDu hast die Fortschrittsmeldungen der Aufgaben &aaktiviert&f!"
+  disabled-progress-messages: "&fDu hast die Fortschrittsmeldungen der Aufgaben &cdeaktiviert&f!"
 
 no-category: "&7Keine Kategorie"
 no-recent-quest: "Keine"

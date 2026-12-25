@@ -32,11 +32,17 @@ messages:
 
   started-quest: "&fMissione &a%quest% &finiziata per &a%player%&f!"
   reset-quest-for-player: "&fMissione &a%quest% &fazzerata per &a%player%&f!"
+  reset-quest-for-all-players: "&fMissione &a%quest% &fazzerata per tutti i giocatori!"
+  reset-all-quests-for-player: "&fTutte le missioni azzerate per &a%player%&f!"
+  reset-all-quests-for-all-players: "&fTutte le missioni azzerate per tutti i giocatori!"
   reset-quest: "&fMissione &a%quest% &fazzerata!"
   quest-not-resettable: "&cQuesta missione non può essere azzerata!"
   quest-not-active: "&cNon hai iniziato questa missione!"
+  quest-not-started: "&cQuesto giocatore non ha iniziato questa missione!"
   cancelled-quest: "&aHai annullato la missione &f%quest%&a!"
   exp-added: "&aAggiunti &f%xp% &aXP nella missione &f%quest%&a, attività &f%task%&a per &f%player%&a!"
+  enabled-progress-messages: "&fHai &aattivato &fi messaggi di progresso delle attività!"
+  disabled-progress-messages: "&fHai &cdisattivato &fi messaggi di progresso delle attività!"
 
 no-category: "&7Nessuna categoria"
 no-recent-quest: "Nessuna"

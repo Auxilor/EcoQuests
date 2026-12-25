@@ -32,11 +32,17 @@ messages:
 
   started-quest: "&fКвест &a%quest% &fначат для &a%player%&f!"
   reset-quest-for-player: "&fКвест &a%quest% &fсброшен для &a%player%&f!"
+  reset-quest-for-all-players: "&fКвест &a%quest% &fсброшен для всех игроков!"
+  reset-all-quests-for-player: "&fВсе квесты сброшены для &a%player%&f!"
+  reset-all-quests-for-all-players: "&fВсе квесты сброшены для всех игроков!"
   reset-quest: "&fКвест &a%quest% &fсброшен!"
   quest-not-resettable: "&cЭтот квест нельзя сбросить!"
   quest-not-active: "&cТы не начинал этот квест!"
+  quest-not-started: "&cЭтот игрок не начинал этот квест!"
   cancelled-quest: "&aТы отменил квест &f%quest%&a!"
   exp-added: "&aДобавлено &f%xp% &aопыта в квесте &f%quest%&a, задача &f%task%&a, игроку &f%player%&a!"
+  enabled-progress-messages: "&fСообщения о прогрессе заданий &aвключены&f!"
+  disabled-progress-messages: "&fСообщения о прогрессе заданий &cвыключены&f!"
 
 no-category: "&7Без категории"
 no-recent-quest: "Нет"

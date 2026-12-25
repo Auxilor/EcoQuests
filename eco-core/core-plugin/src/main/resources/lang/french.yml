@@ -32,11 +32,17 @@ messages:
 
   started-quest: "&fQuête &a%quest% &fcommencée pour &a%player%&f !"
   reset-quest-for-player: "&fQuête &a%quest% &fréinitialisée pour &a%player%&f !"
+  reset-quest-for-all-players: "&fQuête &a%quest% &fréinitialisée pour tous les joueurs !"
+  reset-all-quests-for-player: "&fToutes les quêtes réinitialisées pour &a%player%&f !"
+  reset-all-quests-for-all-players: "&fToutes les quêtes réinitialisées pour tous les joueurs !"
   reset-quest: "&fQuête &a%quest% &fréinitialisée !"
   quest-not-resettable: "&cCette quête ne peut pas être réinitialisée !"
   quest-not-active: "&cTu n'as pas commencé cette quête !"
+  quest-not-started: "&cCe joueur n'a pas commencé cette quête !"
   cancelled-quest: "&aTu as annulé la quête &f%quest%&a !"
   exp-added: "&aAjout de &f%xp% &aXP dans la quête &f%quest%&a, tâche &f%task%&a pour &f%player%&a !"
+  enabled-progress-messages: "&fTu as &aactivé &fles messages de progression des tâches !"
+  disabled-progress-messages: "&fTu as &cdésactivé &fles messages de progression des tâches !"
 
 no-category: "&7Aucune catégorie"
 no-recent-quest: "Aucune"

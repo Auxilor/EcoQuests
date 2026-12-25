@@ -38,6 +38,7 @@ messages:
   reset-quest: "&fReset the &a%quest% &fquest!"
   quest-not-resettable: "&cThis quest is not resettable!"
   quest-not-active: "&cYou have not started this quest!"
+  quest-not-started: "&cThis player has not started this quest!"
   cancelled-quest: "&aYou cancelled the &f%quest% &aquest!"
   exp-added: "&aAdded &f%xp% &aXP in quest &f%quest%&a, task &f%task%&a for &f%player%&a!"
   enabled-progress-messages: "&fYou have &aenabled &ftask progress messages!"

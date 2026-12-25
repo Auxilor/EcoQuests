@@ -32,11 +32,17 @@ messages:
 
   started-quest: "&f已为 &a%player%&f 开始任务 &a%quest%&f！"
   reset-quest-for-player: "&f已为 &a%player%&f 重置任务 &a%quest%&f！"
+  reset-quest-for-all-players: "&f已为所有玩家重置任务 &a%quest%&f！"
+  reset-all-quests-for-player: "&f已为 &a%player%&f 重置所有任务！"
+  reset-all-quests-for-all-players: "&f已为所有玩家重置所有任务！"
   reset-quest: "&f已重置任务 &a%quest%&f！"
   quest-not-resettable: "&c此任务无法重置！"
   quest-not-active: "&c你还没有开始这个任务！"
+  quest-not-started: "&c该玩家还没有开始这个任务！"
   cancelled-quest: "&a你取消了任务 &f%quest%&a！"
   exp-added: "&a已为 &f%player%&a 在任务 &f%quest%&a 的目标 &f%task%&a 中添加 &f%xp% &a经验！"
+  enabled-progress-messages: "&f你已&a开启&f任务进度消息！"
+  disabled-progress-messages: "&f你已&c关闭&f任务进度消息！"
 
 no-category: "&7无分类"
 no-recent-quest: "无"

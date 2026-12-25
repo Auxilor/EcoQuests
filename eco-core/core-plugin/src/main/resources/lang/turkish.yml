@@ -32,11 +32,17 @@ messages:
 
   started-quest: "&f&a%player%&f için &a%quest% &fgörevi başlatıldı!"
   reset-quest-for-player: "&f&a%player%&f için &a%quest% &fgörevi sıfırlandı!"
+  reset-quest-for-all-players: "&fTüm oyuncular için &a%quest% &fgörevi sıfırlandı!"
+  reset-all-quests-for-player: "&a%player%&f için tüm görevler sıfırlandı!"
+  reset-all-quests-for-all-players: "&fTüm oyuncular için tüm görevler sıfırlandı!"
   reset-quest: "&f&a%quest% &fgörevi sıfırlandı!"
   quest-not-resettable: "&cBu görev sıfırlanamaz!"
   quest-not-active: "&cBu göreve başlamadın!"
+  quest-not-started: "&cBu oyuncu bu göreve başlamadı!"
   cancelled-quest: "&a&f%quest% &agörevini iptal ettin!"
   exp-added: "&a&f%player%&a için &f%quest%&a görevinde, &f%task%&a hedefine &f%xp% &aXP eklendi!"
+  enabled-progress-messages: "&fGörev ilerleme mesajlarını &aaçtın&f!"
+  disabled-progress-messages: "&fGörev ilerleme mesajlarını &ckapattın&f!"
 
 no-category: "&7Kategori yok"
 no-recent-quest: "Yok"
