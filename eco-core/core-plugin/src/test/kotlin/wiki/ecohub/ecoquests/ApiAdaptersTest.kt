@@ -59,7 +59,7 @@ class ApiAdaptersTest {
         val api: CategoryProgressManager = CategoryProgressAdapter(CategoryService(registryOf(mining)), progress)
         services.progress.start(services.player, miner)
         services.rotation.tasksOf(miner).forEach { services.fake.completed[it.keys] = true }
-        services.progress.checkCompletion(services.player, miner)
+        services.completion.check(services.player, miner)
 
         assertEquals(1, api.getCompletedCount(services.player, mining))
         assertEquals(1, api.getRemainingCount(services.player, mining))

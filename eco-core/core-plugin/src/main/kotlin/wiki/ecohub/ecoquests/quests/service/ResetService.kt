@@ -4,6 +4,7 @@ import org.bukkit.Bukkit
 import wiki.ecohub.core.platform.isTickThread
 import wiki.ecohub.ecoquests.api.event.QuestResetEvent
 import wiki.ecohub.ecoquests.core.event.EventDispatcher
+import wiki.ecohub.ecoquests.global.service.GlobalQuests
 import wiki.ecohub.ecoquests.quests.model.FixedResetSchedule
 import wiki.ecohub.ecoquests.quests.model.minuteOf
 import wiki.ecohub.ecoquests.quests.model.minutesUntilTimedReset
@@ -14,7 +15,8 @@ class ResetService(
     private val server: QuestServerStore,
     private val rotation: TaskRotationService,
     private val events: EventDispatcher,
-    private val clock: Clock
+    private val clock: Clock,
+    private val global: GlobalQuests
 ) {
     /** Minutes until [quest] next resets; [Int.MAX_VALUE] when it never does. */
     fun minutesUntilReset(quest: Quest): Int {
@@ -42,6 +44,7 @@ class ResetService(
      * Each player's own keys are rewritten when they next start it.
      */
     fun reset(quest: Quest) {
+        finishIfGlobal(quest)
         server.markReset(quest.keys, minuteOf(clock.instant()))
         rotation.rotate(quest)
         events.dispatch(QuestResetEvent(quest, isAsync = !Bukkit.getServer().isTickThread()))
@@ -52,7 +55,30 @@ class ResetService(
      * its reset timer.
      */
     fun resetForAllPlayers(quest: Quest) {
+        finishIfGlobal(quest)
         server.advanceEpoch(quest.keys)
+
+        if (quest.isGlobal) {
+            rotation.startRound(quest)
+        }
+    }
+
+    /** Starts the reset timers of the global quests in [quests] that never ran, as nobody starts those quests. */
+    fun startGlobalTimers(quests: List<Quest>) {
+        quests.filter { it.isGlobal }.forEach { startTimer(it) }
+    }
+
+    private fun startTimer(quest: Quest) {
+        if (server.lastResetTime(quest.keys) == 0) {
+            server.setLastResetTime(quest.keys, minuteOf(clock.instant()))
+        }
+    }
+
+    // Contributors are still owed their rewards if the goal was reached just before the reset.
+    private fun finishIfGlobal(quest: Quest) {
+        if (quest.isGlobal) {
+            global.finishIfComplete(quest)
+        }
     }
 
     private fun isDue(quest: Quest): Boolean {

@@ -31,6 +31,7 @@ IDs may only contain lowercase letters, numbers, and underscores (a-z, 0-9, _). 
 | --- | --- |
 | **Quest info** | The name, description, and reset timer |
 | **Category** | The optional category this quest belongs to |
+| **Global quest** | Optional, makes the whole server work on the quest together |
 | **Tasks** | The goals players complete and their XP requirements |
 | **Rewards** | What the player gets when the quest completes |
 | **Quest start** | When and how the quest begins |
@@ -51,6 +52,9 @@ reset-time: -1 # Minutes between resets; -1 disables. 1 day: 1440, 1 week: 10080
 
 # === Category: optional grouping ===
 category: easy # The ID of a category file in /categories/. Omit if not using categories.
+
+# === Global quest: the whole server works together ===
+global: false # Optional. If true, all players share the progress.
 
 # === Tasks: the goals and their XP requirements ===
 tasks:
@@ -155,6 +159,36 @@ category: easy # Omit this line if the quest does not belong to a category.
 ```
 
 See [How to make a category](how-to-make-a-category) for the full category setup.
+
+### Global quest
+
+Set `global` to true for a quest that the whole server works on together. Every player's XP goes towards the same tasks, and everyone who earned any of it gets the rewards when the tasks are done.
+
+```yaml
+global: true # Leave out or set to false for a normal quest.
+```
+
+- **No start needed:** global quests are always running, so `auto-start`, `announce-start` and `start-effects` do nothing. They can't be started or cancelled, and don't count towards `max-active-quests`.
+- **Start-conditions:** a player only earns XP for the quest while they meet its `start-conditions`.
+- **Offline players:** a player who is offline when the quest completes gets the rewards when they next join, even if the quest has reset since then.
+- **Task effects:** a task's `on-complete` effects run for the player who finishes the task. If players on different servers finish it together, they can take a few seconds and run for one of those players.
+- **Resets:** `reset-time`, `reset-schedule` and `/ecoquests reset` clear the shared progress. For a quest that never resets, use `/ecoquests resetplayer all <quest>`.
+- **Several servers:** servers on the same eco database share the progress, which can take a few seconds to show on the others. Set `use-local-storage` to true in [config.yml](plugin-config) to keep it separate.
+
+Use `%contribution%` and `%contribution_percent%` to show or reward each player's own part. They work in the quest's `description`, `reward-messages` and `rewards`, in the messages in `config.yml`, and in a task's `description` and `on-complete`. In a task they count that task only.
+
+```yaml
+rewards:
+  - id: give_money # Everyone who took part gets 100, plus 10 for each XP they added.
+    args:
+      amount: 100 + %contribution% * 10
+```
+
+XP over the goal isn't counted, so the contributions to a quest never add up to more than 100%.
+
+:::warning XP requirements
+The XP requirement is the same for everyone, so it can't use player placeholders such as `%ecoskills_combat%`. It is worked out once, and again after each reset.
+:::
 
 ### Tasks
 
@@ -277,6 +311,8 @@ These work in the quest icon lore and quest messages in `config.yml` and the lan
 | `%tasks%` | The quest's tasks with their progress, one per line |
 | `%time_until_reset%` | The time until the quest resets |
 | `%time_since%` | The time since the player completed the quest |
+| `%contribution%` | The XP the player has added to the global quest, or 0 for a normal quest |
+| `%contribution_percent%` | How much of the global quest the player has done, as a percentage |
 
 :::tip Troubleshooting
 - **Quest not loading?** Check the file name is lowercase letters, numbers, and underscores only, and that it isn't prefixed with `_`.

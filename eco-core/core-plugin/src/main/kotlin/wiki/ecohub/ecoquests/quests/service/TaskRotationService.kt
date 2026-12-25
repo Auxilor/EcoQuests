@@ -1,9 +1,5 @@
 package wiki.ecohub.ecoquests.quests.service
 
-import wiki.ecohub.ecoquests.quests.model.SavedTask
-import wiki.ecohub.ecoquests.quests.model.fillFrom
-import wiki.ecohub.ecoquests.quests.model.isInPool
-import wiki.ecohub.ecoquests.quests.model.randomlyPick
 import wiki.ecohub.ecoquests.tasks.service.TaskService
 import wiki.ecohub.rules.counter.Accumulator
 import java.util.logging.Logger
@@ -14,11 +10,13 @@ import java.util.logging.Logger
  */
 class TaskRotationService(
     private val server: QuestServerStore,
-    private val tasks: TaskService,
+    tasks: TaskService,
     private val factory: QuestTaskFactory,
     private val accumulatorFor: (QuestTask) -> Accumulator,
-    private val logger: Logger
+    logger: Logger
 ) {
+    private val picker = TaskPicker(server, tasks, factory, logger)
+
     @Volatile
     private var rotations = emptyMap<String, QuestRotation>()
 
@@ -35,7 +33,17 @@ class TaskRotationService(
     fun load(quests: List<Quest>) {
         rotations = quests.associate { quest ->
             val pool = quest.rules.pool.map { factory.create(quest, it) }
-            val current = select(quest, pool)
+
+            if (quest.isGlobal) {
+                server.useEpoch(quest.keys)
+            }
+
+            val current = picker.select(quest, pool)
+
+            if (quest.isGlobal) {
+                picker.save(quest, current)
+            }
+
             current.forEach(::bind)
             quest.id to QuestRotation(quest, pool, current)
         }
@@ -44,55 +52,58 @@ class TaskRotationService(
     /** Picks new tasks for [quest] at random, binds them in place of the old ones, and saves the choice. */
     fun rotate(quest: Quest) {
         val rotation = rotations[quest.id] ?: return
-        rotation.current.forEach(::unbind)
 
-        val picked = rotation.pool.randomlyPick(quest.taskAmount)
-        picked.forEach(::bind)
-        save(quest, picked)
+        replace(rotation, picker.pick(quest, rotation.pool, server.storedEpoch(quest.keys)))
+        startRound(quest)
+    }
 
-        rotations = rotations + (quest.id to QuestRotation(quest = quest, pool = rotation.pool, current = picked))
+    /** Saves the tasks in use, for a global quest as those of the epoch it was just reset to. */
+    fun startRound(quest: Quest) {
+        if (quest.isGlobal) {
+            server.useEpoch(quest.keys)
+        }
+
+        picker.save(quest, tasksOf(quest))
+    }
+
+    /**
+     * Uses the epoch and tasks another server picked when it reset the global [quest]. Its reset only
+     * shows here once this has run, so XP never counts towards the wrong tasks.
+     */
+    fun adoptRound(quest: Quest) {
+        val rotation = rotations[quest.id]
+        val round = server.roundOf(quest.keys)
+
+        if (rotation == null || round == null) {
+            return
+        }
+
+        if (quest.taskAmount != rotation.pool.size && round.tasks != rotation.current.serialized()) {
+            picker.restore(quest, rotation.pool, round.tasks)
+                ?.takeIf { it.serialized() != rotation.current.serialized() }
+                ?.let { replace(rotation, it) }
+        }
+
+        server.useEpoch(quest.keys, round.epoch)
     }
 
     /** Saves and unbinds the tasks of every quest, before a reload replaces them. */
     fun release() {
         for (rotation in rotations.values) {
-            save(rotation.quest, rotation.current)
+            if (!rotation.quest.isGlobal) {
+                picker.save(rotation.quest, rotation.current)
+            }
+
             rotation.current.forEach(::unbind)
         }
 
         rotations = emptyMap()
     }
 
-    private fun select(quest: Quest, pool: List<QuestTask>): List<QuestTask> {
-        if (quest.taskAmount == pool.size) {
-            return pool
-        }
-
-        val saved = restore(quest, pool)?.takeIf { restored ->
-            quest.isResettable || isInPool(
-                saved = restored.map { it.toSaved() },
-                pool = pool.map { it.toSaved() },
-                amount = quest.taskAmount
-            )
-        }
-
-        return (saved ?: pool.randomlyPick(quest.taskAmount)).also { save(quest, it) }
-    }
-
-    private fun restore(quest: Quest, pool: List<QuestTask>): List<QuestTask>? {
-        val savedTasks = server.savedTasks(quest.keys).takeIf { it.isNotEmpty() } ?: return null
-
-        return savedTasks.mapNotNull { serialized ->
-            val saved = SavedTask.parse(serialized)
-            if (saved == null) {
-                logger.warning("Quest ${quest.id} has a malformed saved task '$serialized', skipping it.")
-            }
-            saved?.let { tasks.getTask(it.taskId) }?.let { factory.create(quest, TaskOption(it, saved.xpExpression)) }
-        }.fillFrom(pool, amount = savedTasks.size.coerceAtMost(quest.taskAmount)) { it.template.id }
-    }
-
-    private fun save(quest: Quest, current: List<QuestTask>) {
-        server.saveTasks(quest.keys, current.map { it.toSaved().serialize() })
+    private fun replace(rotation: QuestRotation, picked: List<QuestTask>) {
+        rotation.current.forEach(::unbind)
+        picked.forEach(::bind)
+        rotations = rotations + (rotation.quest.id to rotation.copyWith(picked))
     }
 
     private fun bind(task: QuestTask) {

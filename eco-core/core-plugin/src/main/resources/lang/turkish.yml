@@ -28,6 +28,8 @@ messages:
   started-quest-self: "&a&f%quest% &agörevine başladın!"
   cannot-start-conditions: "&cBu göreve başlamak için gereksinimleri karşılamıyorsun!"
   cannot-start-completed: "&cBu görevi zaten tamamladın!"
+  cannot-start-global: "&cKüresel görevler her zaman etkindir, bu yüzden başlatılamaz!"
+  cannot-cancel-global: "&cKüresel görevler iptal edilemez!"
   max-active-quests: "&cMaksimum aktif görev sayısına ulaştın!"
 
   started-quest: "&f&a%player%&f için &a%quest% &fgörevi başlatıldı!"

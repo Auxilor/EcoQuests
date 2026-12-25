@@ -7,6 +7,7 @@ import wiki.ecohub.ecoquests.api.quest.QuestResetSettings
 import wiki.ecohub.ecoquests.api.quest.QuestTaskOption
 import wiki.ecohub.ecoquests.api.quest.QuestTaskSettings
 import wiki.ecohub.ecoquests.categories.service.QuestCategory
+import wiki.ecohub.ecoquests.core.persistence.GlobalQuestKeys
 import wiki.ecohub.ecoquests.core.persistence.QuestKeys
 import wiki.ecohub.core.registry.KRegistrable
 import java.util.Objects
@@ -38,6 +39,13 @@ class Quest(
     override val autoStarts: Boolean
         get() = rules.autoStarts
 
+    val isGlobal: Boolean
+        get() = keys.global != null
+
+    /** The keys of this quest's shared progress, which only a global quest has. */
+    val globalKeys: GlobalQuestKeys
+        get() = checkNotNull(keys.global) { "Quest $id is not global" }
+
     val isResettable: Boolean
         get() = rules.resetSchedule != null || rules.resetTime >= 0
 
@@ -66,3 +74,6 @@ class Quest(
 
     override fun hashCode(): Int = Objects.hash(this.id)
 }
+
+/** The quests that count towards `max-active-quests`; global quests don't. */
+fun List<Quest>.withoutGlobal(): List<Quest> = filterNot { it.isGlobal }

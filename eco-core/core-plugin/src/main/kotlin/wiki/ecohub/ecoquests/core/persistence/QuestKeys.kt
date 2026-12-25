@@ -11,5 +11,7 @@ class QuestKeys(
     /** Server: bumped on every reset; progress from an older epoch is stale. */
     val resetEpoch: PersistentDataKey<Int>,
     /** Server: the tasks in use, as `<task>:<xp expression>`. */
-    val savedTasks: PersistentDataKey<List<String>>
+    val savedTasks: PersistentDataKey<List<String>>,
+    /** The keys of a global quest; null for every other quest. */
+    val global: GlobalQuestKeys? = null
 )

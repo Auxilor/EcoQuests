@@ -22,7 +22,7 @@ class ProgressServiceTest {
         val started = services.events.fired.filterIsInstance<PlayerQuestStartEvent>().single()
 
         assertEquals(miner, started.quest)
-        assertEquals(0, services.progress.minutesSince(player, miner.keys.started))
+        assertEquals(0, services.progress.minutesSince(player, miner, miner.keys.started))
     }
 
     @Test
@@ -49,12 +49,12 @@ class ProgressServiceTest {
         val (first, second) = services.rotation.tasksOf(miner)
         services.fake.completed[first.keys] = true
 
-        services.progress.checkCompletion(player, miner)
+        services.completion.check(player, miner)
         assertFalse(services.progress.hasCompleted(player, miner))
 
         services.fake.completed[second.keys] = true
-        services.progress.checkCompletion(player, miner)
-        services.progress.checkCompletion(player, miner)
+        services.completion.check(player, miner)
+        services.completion.check(player, miner)
 
         assertTrue(services.progress.hasCompleted(player, miner))
         assertEquals(1, services.events.fired.filterIsInstance<PlayerQuestCompleteEvent>().size)

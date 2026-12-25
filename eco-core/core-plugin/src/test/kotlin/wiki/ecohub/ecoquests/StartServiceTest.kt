@@ -28,7 +28,7 @@ class StartServiceTest {
         assertEquals(StartRefusal.STARTED, services.start.refusalFor(player, manual))
 
         services.fake.completed.keys.forEach { services.fake.completed[it] = true }
-        services.progress.checkCompletion(player, manual)
+        services.completion.check(player, manual)
         assertEquals(StartRefusal.COMPLETED, services.start.refusalFor(player, manual))
     }
 

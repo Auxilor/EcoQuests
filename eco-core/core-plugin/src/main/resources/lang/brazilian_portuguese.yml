@@ -28,6 +28,8 @@ messages:
   started-quest-self: "&aVocê iniciou a missão &f%quest%&a!"
   cannot-start-conditions: "&cVocê não cumpre os requisitos para iniciar esta missão!"
   cannot-start-completed: "&cVocê já concluiu esta missão!"
+  cannot-start-global: "&cAs missões globais estão sempre ativas, então não podem ser iniciadas!"
+  cannot-cancel-global: "&cAs missões globais não podem ser canceladas!"
   max-active-quests: "&cVocê atingiu o número máximo de missões ativas!"
 
   started-quest: "&fMissão &a%quest% &finiciada para &a%player%&f!"

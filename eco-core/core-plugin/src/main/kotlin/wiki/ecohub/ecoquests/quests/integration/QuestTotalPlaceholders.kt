@@ -31,7 +31,7 @@ class QuestTotalPlaceholders(
             quests.getQuests().count { it.isResettable && progress.hasCompleted(player, it) }.toString()
         },
         PlayerPlaceholder(plugin, "recent_quest_name") { player ->
-            progress.activeQuests(player).minByOrNull { progress.minutesSince(player, it.keys.started) }?.name
+            progress.activeQuests(player).minByOrNull { progress.minutesSince(player, it, it.keys.started) }?.name
                 ?: plugin.langYml.getString("no-recent-quest")
         }
     )

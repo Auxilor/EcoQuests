@@ -28,6 +28,8 @@ messages:
   started-quest-self: "&a你开始了任务 &f%quest%&a！"
   cannot-start-conditions: "&c你不满足开始此任务的条件！"
   cannot-start-completed: "&c你已经完成了这个任务！"
+  cannot-start-global: "&c全局任务始终在进行中，无法手动开始！"
+  cannot-cancel-global: "&c全局任务无法取消！"
   max-active-quests: "&c你的进行中任务已达到上限！"
 
   started-quest: "&f已为 &a%player%&f 开始任务 &a%quest%&f！"

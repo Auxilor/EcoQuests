@@ -124,6 +124,8 @@ Players can turn these messages off for themselves with `/quests toggleprogress`
 | --- | --- |
 | `%xp%` | The XP the player has for the task |
 | `%required-xp%` | The XP required to complete the task |
+| `%contribution%` | The XP the player has added to the task in a global quest, or 0 for a normal quest |
+| `%contribution_percent%` | How much of the task the player has done in a global quest, as a percentage |
 
 In `gain-xp` messages:
 

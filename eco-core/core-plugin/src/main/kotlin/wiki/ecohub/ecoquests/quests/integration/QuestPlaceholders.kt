@@ -2,6 +2,7 @@ package wiki.ecohub.ecoquests.quests.integration
 
 import wiki.ecohub.ecoquests.core.placeholders.PlaceholderSource
 import wiki.ecohub.ecoquests.core.text.formatDuration
+import wiki.ecohub.ecoquests.global.model.Contribution
 import wiki.ecohub.ecoquests.quests.model.taskAmountOf
 import wiki.ecohub.ecoquests.quests.service.ProgressService
 import wiki.ecohub.ecoquests.quests.service.Quest
@@ -28,7 +29,10 @@ class QuestPlaceholders(
     private val text: QuestText
 ) : PlaceholderSource {
     override fun externalPlaceholders(plugin: EcoPlugin): List<Placeholder> = quests.getQuests().flatMap { quest ->
-        basicPlaceholders(plugin, quest) + indexPlaceholders(plugin, quest) + poolPlaceholders(plugin, quest)
+        basicPlaceholders(plugin, quest) +
+            globalPlaceholders(plugin, quest) +
+            indexPlaceholders(plugin, quest) +
+            poolPlaceholders(plugin, quest)
     }
 
     private fun basicPlaceholders(plugin: EcoPlugin, quest: Quest): List<Placeholder> {
@@ -48,14 +52,14 @@ class QuestPlaceholders(
             },
             PlayerPlaceholder(plugin, "${prefix}_time_since_start") { player ->
                 if (progress.hasStarted(player, quest)) {
-                    formatDuration(progress.minutesSince(player, quest.keys.started))
+                    formatDuration(progress.minutesSince(player, quest, quest.keys.started))
                 } else {
                     ""
                 }
             },
             PlayerPlaceholder(plugin, "${prefix}_time_since_completed") { player ->
                 if (progress.hasCompleted(player, quest)) {
-                    formatDuration(progress.minutesSince(player, quest.keys.completed))
+                    formatDuration(progress.minutesSince(player, quest, quest.keys.completed))
                 } else {
                     ""
                 }
@@ -64,11 +68,26 @@ class QuestPlaceholders(
         )
     }
 
+    private fun globalPlaceholders(plugin: EcoPlugin, quest: Quest): List<Placeholder> {
+        val prefix = "quest_${quest.id}"
+
+        fun placeholder(suffix: String, value: (Contribution) -> String) =
+            PlayerPlaceholder(plugin, "${prefix}_$suffix") { value(progress.global.contribution(it, quest)) }
+
+        return listOf(
+            placeholder("contributed") { (it.xp > 0).toNiceString() },
+            placeholder("contribution") { it.xp.toNiceString() },
+            placeholder("contribution_percent") { it.percent.toNiceString() }
+        ).takeIf { quest.isGlobal }.orEmpty()
+    }
+
     private fun indexPlaceholders(plugin: EcoPlugin, quest: Quest): List<Placeholder> {
         val taskAmount = taskAmountOf(configured = quest.taskAmount, poolSize = quest.rules.pool.size)
 
         return (1..rotation.tasksOf(quest).size.coerceAtLeast(taskAmount)).flatMap { index ->
-            taskPlaceholders(plugin, "quest_${quest.id}_task_$index") { rotation.tasksOf(quest).getOrNull(index - 1) } +
+            taskPlaceholders(plugin, quest, "quest_${quest.id}_task_$index") {
+                rotation.tasksOf(quest).getOrNull(index - 1)
+            } +
                 PlayerPlaceholder(plugin, "quest_${quest.id}_task_${index}_completed_description") { player ->
                     rotation.tasksOf(quest).getOrNull(index - 1)?.let { text.completedDescription(player, it) }
                 }
@@ -82,13 +101,18 @@ class QuestPlaceholders(
             .distinct()
             .toList()
             .flatMap { taskId ->
-                taskPlaceholders(plugin, "${quest.id}_task_$taskId") {
+                taskPlaceholders(plugin, quest, "${quest.id}_task_$taskId") {
                     rotation.taskOf(quest, taskId) ?: rotation.poolOf(quest).firstOrNull { it.template.id == taskId }
                 }
             }
 
-    private fun taskPlaceholders(plugin: EcoPlugin, prefix: String, taskOf: () -> QuestTask?): List<Placeholder> =
-        listOf(
+    private fun taskPlaceholders(
+        plugin: EcoPlugin,
+        quest: Quest,
+        prefix: String,
+        taskOf: () -> QuestTask?
+    ): List<Placeholder> {
+        val placeholders = listOf(
             taskPlaceholder(plugin, "${prefix}_required_xp", taskOf) { player, task ->
                 taskProgress.required(player, task).toNiceString()
             },
@@ -102,6 +126,19 @@ class QuestPlaceholders(
                 taskProgress.isCompleted(player, task).toNiceString()
             }
         )
+
+        val tasks = progress.global.tasks
+        val contributions = listOf(
+            taskPlaceholder(plugin, "${prefix}_contribution", taskOf) { player, task ->
+                tasks.contribution(player, task).xp.toNiceString()
+            },
+            taskPlaceholder(plugin, "${prefix}_contribution_percent", taskOf) { player, task ->
+                tasks.contribution(player, task).percent.toNiceString()
+            }
+        )
+
+        return if (quest.isGlobal) placeholders + contributions else placeholders
+    }
 
     private fun taskPlaceholder(
         plugin: EcoPlugin,

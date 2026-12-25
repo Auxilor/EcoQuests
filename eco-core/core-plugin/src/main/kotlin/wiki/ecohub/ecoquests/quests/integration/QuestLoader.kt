@@ -50,7 +50,7 @@ class QuestLoader(
                 taskAmount = taskAmountOf(configured = config.getInt("task-amount"), poolSize = pool.size)
             ),
             effects = effects(config, context),
-            keys = keys.forQuest(id)
+            keys = keys.forQuest(id, isGlobal = config.getBoolOrNull("global") == true)
         )
     }
 

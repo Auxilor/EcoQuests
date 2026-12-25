@@ -28,6 +28,8 @@ messages:
   started-quest-self: "&aTu as commencé la quête &f%quest%&a !"
   cannot-start-conditions: "&cTu ne remplis pas les conditions pour commencer cette quête !"
   cannot-start-completed: "&cTu as déjà terminé cette quête !"
+  cannot-start-global: "&cLes quêtes globales sont toujours en cours, tu ne peux donc pas les commencer !"
+  cannot-cancel-global: "&cLes quêtes globales ne peuvent pas être annulées !"
   max-active-quests: "&cTu as atteint le nombre maximum de quêtes actives !"
 
   started-quest: "&fQuête &a%quest% &fcommencée pour &a%player%&f !"

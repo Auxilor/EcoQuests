@@ -1,7 +1,10 @@
 package wiki.ecohub.ecoquests.quests.model
 
-/** [amount] distinct elements picked at random, in the order picked. */
-fun <T> Collection<T>.randomlyPick(amount: Int): List<T> = shuffled().take(amount.coerceAtMost(size))
+import kotlin.random.Random
+
+/** [amount] distinct elements picked with [random], in the order picked. */
+fun <T> Collection<T>.randomlyPick(amount: Int, random: Random = Random): List<T> =
+    shuffled(random).take(amount.coerceAtMost(size))
 
 /** Adds random elements from [pool] until there are [amount], skipping those whose [key] is already present. */
 fun <T> List<T>.fillFrom(pool: List<T>, amount: Int, key: (T) -> Any): List<T> {

@@ -28,6 +28,8 @@ messages:
   started-quest-self: "&aYou started the &f%quest% &aquest!"
   cannot-start-conditions: "&cYou don't meet the requirements to start this quest!"
   cannot-start-completed: "&cYou've already completed this quest!"
+  cannot-start-global: "&cGlobal quests are always running, so they can't be started!"
+  cannot-cancel-global: "&cGlobal quests can't be cancelled!"
   max-active-quests: "&cYou have reached the maximum number of active quests!"
 
   started-quest: "&fStarted the &a%quest% &fquest for &a%player%&f!"

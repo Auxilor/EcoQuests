@@ -23,6 +23,16 @@ import wiki.ecohub.ecoquests.core.persistence.QuestDataKeys
 import wiki.ecohub.ecoquests.core.placeholders.PlaceholderRegistrar
 import wiki.ecohub.ecoquests.core.registry.CategoryOptions
 import wiki.ecohub.ecoquests.core.registry.ConfigDrivenRegistry
+import wiki.ecohub.ecoquests.global.integration.GlobalQuestUpdates
+import wiki.ecohub.ecoquests.global.integration.GlobalSyncTick
+import wiki.ecohub.ecoquests.global.service.GlobalContributions
+import wiki.ecohub.ecoquests.global.service.GlobalGoals
+import wiki.ecohub.ecoquests.global.service.GlobalQuests
+import wiki.ecohub.ecoquests.global.service.GlobalRewards
+import wiki.ecohub.ecoquests.global.service.GlobalServers
+import wiki.ecohub.ecoquests.global.service.GlobalShares
+import wiki.ecohub.ecoquests.global.service.GlobalSync
+import wiki.ecohub.ecoquests.global.service.GlobalTasks
 import wiki.ecohub.ecoquests.libreforge.LibreforgeRegistrations
 import wiki.ecohub.ecoquests.quests.integration.AutoStartTick
 import wiki.ecohub.ecoquests.quests.integration.LimitListener
@@ -37,6 +47,7 @@ import wiki.ecohub.ecoquests.quests.service.CategoryProgressService
 import wiki.ecohub.ecoquests.quests.service.LimitService
 import wiki.ecohub.ecoquests.quests.service.ProgressService
 import wiki.ecohub.ecoquests.quests.service.Quest
+import wiki.ecohub.ecoquests.quests.service.QuestCompletion
 import wiki.ecohub.ecoquests.quests.service.QuestService
 import wiki.ecohub.ecoquests.quests.service.QuestStores
 import wiki.ecohub.ecoquests.quests.service.QuestTask
@@ -44,8 +55,10 @@ import wiki.ecohub.ecoquests.quests.service.QuestTaskFactory
 import wiki.ecohub.ecoquests.quests.service.ResetService
 import wiki.ecohub.ecoquests.quests.service.StartService
 import wiki.ecohub.ecoquests.quests.service.TaskProgressService
+import wiki.ecohub.ecoquests.quests.service.TaskRequirements
 import wiki.ecohub.ecoquests.quests.service.TaskRotationService
 import wiki.ecohub.ecoquests.quests.service.VisibilityService
+import wiki.ecohub.ecoquests.quests.service.withoutGlobal
 import wiki.ecohub.ecoquests.quests.ui.CategoryIcons
 import wiki.ecohub.ecoquests.quests.ui.QuestAnnouncements
 import wiki.ecohub.ecoquests.quests.ui.QuestIcons
@@ -119,28 +132,55 @@ class EcoQuestsPlugin : EcoPlugin() {
         accumulatorFor = wiring::accumulatorFor,
         logger = logger
     )
+
+    private val globalServers = GlobalServers(keys.globalServers)
+    private val globalShares = GlobalShares(stores.server, globalServers)
+    private val globalQuests = GlobalQuests(
+        tasks = GlobalTasks(
+            server = stores.server,
+            goals = GlobalGoals(stores.server, { evaluateExpression(it, placeholderContext()) }, logger),
+            shares = globalShares
+        ),
+        server = stores.server,
+        rotation = rotation,
+        conditionsMet = ::meetsStartConditions
+    )
+    private val globalSync = GlobalSync(globalServers, globalShares, rotation, globalQuests)
+
     private val progress = ProgressService(
         quests = quests,
         stores = stores,
         rotation = rotation,
         events = BukkitEventDispatcher,
         clock = clock,
+        global = globalQuests
+    )
+    private val completion = QuestCompletion(
+        progress = progress,
+        stores = stores,
+        events = BukkitEventDispatcher,
+        clock = clock,
         onComplete = wiring::onQuestCompleted
     )
     private val categoryProgress = CategoryProgressService(quests, progress, BukkitEventDispatcher)
+    private val contributions = GlobalContributions(progress, rotation, BukkitEventDispatcher)
     private val taskProgress = TaskProgressService(
         store = stores.tasks,
         progress = progress,
         events = BukkitEventDispatcher,
-        evaluate = { player, expression -> evaluateExpression(expression, placeholderContext(player = player)) },
-        logger = logger
+        requirements = TaskRequirements(
+            store = stores.tasks,
+            progress = progress,
+            evaluate = { player, expression -> evaluateExpression(expression, placeholderContext(player = player)) },
+            logger = logger
+        ),
+        completion = completion,
+        contributions = contributions
     )
     private val accumulators = TaskAccumulators(this, progress, taskProgress)
-    private val resets = ResetService(stores.server, rotation, BukkitEventDispatcher, clock)
-    private val limits = LimitService(settings::maxActiveQuests) { progress.activeQuests(it).size }
-    private val start = StartService(quests, progress, limits) { player, quest ->
-        quest.effects.startConditions.areMet(player.toDispatcher(), EmptyProvidedHolder)
-    }
+    private val resets = ResetService(stores.server, rotation, BukkitEventDispatcher, clock, globalQuests)
+    private val limits = LimitService(settings::maxActiveQuests) { progress.activeQuests(it).withoutGlobal().size }
+    private val start = StartService(quests, progress, limits, ::meetsStartConditions)
     private val visibility = VisibilityService(quests, progress, start)
 
     private val text = QuestText(this, progress, taskProgress, rotation, resets)
@@ -168,10 +208,25 @@ class EcoQuestsPlugin : EcoPlugin() {
         PlayerCommandServices(resets, navigation, progressToggle)
     )
 
+    private val globalUpdates = GlobalQuestUpdates(
+        plugin = this,
+        rotation = rotation,
+        services = GlobalQuestUpdates.Services(
+            quests = globalQuests,
+            contributions = contributions,
+            rewards = GlobalRewards(globalQuests, completion),
+            sync = globalSync
+        )
+    )
+
     private val placeholderRegistrar = PlaceholderRegistrar(this)
     private val lifecycle = LifecycleManager(
         this,
-        listOf(AutoStartTick(this, start, settings), ResetTick(quests, resets))
+        listOf(
+            AutoStartTick(this, start, settings),
+            ResetTick(quests, resets, globalUpdates),
+            GlobalSyncTick(quests, globalSync)
+        )
     )
 
     override fun loadConfigCategories(): List<NativeConfigCategory> = listOf(
@@ -203,6 +258,8 @@ class EcoQuestsPlugin : EcoPlugin() {
 
     override fun handleReload() {
         rotation.load(quests.getQuests())
+        globalSync.prepare(quests.getQuests())
+        resets.startGlobalTimers(quests.getQuests())
         taskGainXpDisplay.reload()
         questIcons.rebuild(quests.getQuests())
         categoryIcons.rebuild(questCategories.getCategories())
@@ -263,6 +320,9 @@ class EcoQuestsPlugin : EcoPlugin() {
             if (configYml.getBool("use-local-storage")) "local" else "shared"
         }
     )
+
+    private fun meetsStartConditions(player: Player, quest: Quest): Boolean =
+        quest.effects.startConditions.areMet(player.toDispatcher(), EmptyProvidedHolder)
 
     /** Calls into services built after the ones that need them. */
     private inner class Wiring {

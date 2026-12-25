@@ -28,6 +28,8 @@ messages:
   started-quest-self: "&aТы начал квест &f%quest%&a!"
   cannot-start-conditions: "&cТы не выполняешь требования для начала этого квеста!"
   cannot-start-completed: "&cТы уже выполнил этот квест!"
+  cannot-start-global: "&cГлобальные квесты всегда активны, поэтому их нельзя начать!"
+  cannot-cancel-global: "&cГлобальные квесты нельзя отменить!"
   max-active-quests: "&cДостигнуто максимальное число активных квестов!"
 
   started-quest: "&fКвест &a%quest% &fначат для &a%player%&f!"

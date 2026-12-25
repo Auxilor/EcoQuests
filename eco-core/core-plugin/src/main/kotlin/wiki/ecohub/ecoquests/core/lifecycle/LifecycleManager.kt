@@ -17,7 +17,8 @@ class LifecycleManager(
     fun start() {
         for (tickable in tickables) {
             val interval = tickable.tickInterval.coerceAtLeast(1L)
-            tasks += plugin.scheduler.global().runTimer(Runnable { tickable.tick() }, interval, interval)
+            val scheduler = if (tickable.isAsync) plugin.scheduler.async() else plugin.scheduler.global()
+            tasks += scheduler.runTimer(Runnable { tickable.tick() }, interval, interval)
         }
     }
 

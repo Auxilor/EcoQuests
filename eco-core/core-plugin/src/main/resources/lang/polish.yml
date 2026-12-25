@@ -28,6 +28,8 @@ messages:
   started-quest-self: "&aRozpocząłeś zadanie &f%quest%&a!"
   cannot-start-conditions: "&cNie spełniasz wymagań, aby rozpocząć to zadanie!"
   cannot-start-completed: "&cJuż ukończyłeś to zadanie!"
+  cannot-start-global: "&cZadania globalne są zawsze aktywne, więc nie można ich rozpocząć!"
+  cannot-cancel-global: "&cZadań globalnych nie można anulować!"
   max-active-quests: "&cOsiągnąłeś maksymalną liczbę aktywnych zadań!"
 
   started-quest: "&fRozpoczęto zadanie &a%quest% &fdla &a%player%&f!"

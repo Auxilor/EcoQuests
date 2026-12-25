@@ -24,13 +24,20 @@ class QuestText(
     private val rotation: TaskRotationService,
     private val resets: ResetService
 ) {
-    /** The task's `description`, with `%xp%` and `%required-xp%`. */
-    fun taskDescription(player: Player, task: QuestTask): String = task.template.description
-        .replaceEach(
-            "%xp%" to taskProgress.experience(player, task).toNiceString(),
-            "%required-xp%" to taskProgress.required(player, task).toNiceString()
-        )
-        .formatEco(player)
+    /** The task's `description`, with `%xp%`, `%required-xp%`, `%contribution%` and
+     * `%contribution_percent%`. */
+    fun taskDescription(player: Player, task: QuestTask): String {
+        val contribution = progress.global.tasks.contribution(player, task)
+
+        return task.template.description
+            .replaceEach(
+                "%xp%" to taskProgress.experience(player, task).toNiceString(),
+                "%required-xp%" to taskProgress.required(player, task).toNiceString(),
+                "%contribution%" to contribution.xp.toNiceString(),
+                "%contribution_percent%" to contribution.percent.toNiceString()
+            )
+            .formatEco(player)
+    }
 
     /** [taskDescription] in `tasks.completed` or `tasks.not-completed`. */
     fun completedDescription(player: Player, task: QuestTask): String {
@@ -46,14 +53,15 @@ class QuestText(
 
     /** `time-since.completed`, `time-since.started` or `time-since.never`, by [player]'s progress. */
     fun timeSince(player: Player, quest: Quest): String = when {
-        progress.hasCompleted(player, quest) -> since(player, "time-since.completed", quest.keys.completed)
-        progress.hasStarted(player, quest) -> since(player, "time-since.started", quest.keys.started)
+        progress.hasCompleted(player, quest) -> since(player, quest, "time-since.completed", quest.keys.completed)
+        progress.hasStarted(player, quest) -> since(player, quest, "time-since.started", quest.keys.started)
         else -> plugin.langYml.getString("time-since.never")
     }.formatEco(player)
 
     /**
      * Fills in [lines]: a line with `%rewards%`, `%tasks%` or `%description%` becomes those lines,
-     * indented like it, then `%quest%`, `%category%`, `%time_until_reset%` and `%time_since%`.
+     * indented like it, then `%quest%`, `%category%`, `%time_until_reset%`, `%time_since%`,
+     * `%contribution%` and `%contribution_percent%`.
      */
     fun format(lines: List<String>, player: Player, quest: Quest): List<String> =
         format(lines, player, quest, expandDescription = true)
@@ -70,7 +78,9 @@ class QuestText(
                 "%quest%" to quest.name,
                 "%category%" to (quest.category?.name ?: plugin.langYml.getString("no-category")),
                 "%time_until_reset%" to formatDuration(resets.minutesUntilReset(quest)),
-                "%time_since%" to timeSince(player, quest)
+                "%time_since%" to timeSince(player, quest),
+                "%contribution%" to progress.global.contribution(player, quest).xp.toNiceString(),
+                "%contribution_percent%" to progress.global.contribution(player, quest).percent.toNiceString()
             )
         }
         .formatEco(placeholderContext(player = player))
@@ -87,7 +97,7 @@ class QuestText(
         }.map { margin + it }
     }
 
-    private fun since(player: Player, langKey: String, state: StateKeys): String = plugin.langYml
+    private fun since(player: Player, quest: Quest, langKey: String, state: StateKeys): String = plugin.langYml
         .getString(langKey)
-        .replace(oldValue = "%time%", newValue = formatDuration(progress.minutesSince(player, state)))
+        .replace(oldValue = "%time%", newValue = formatDuration(progress.minutesSince(player, quest, state)))
 }

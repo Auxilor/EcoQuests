@@ -31,7 +31,7 @@ class StartService(
     /** Starts each `auto-start` quest [player] meets the start conditions of, up to their limit. */
     fun autoStart(player: Player) {
         val max = limits.getMaxActiveQuests(player)
-        var active = if (max == NO_LIMIT) 0 else progress.activeQuests(player).size
+        var active = if (max == NO_LIMIT) 0 else progress.activeQuests(player).withoutGlobal().size
 
         for (quest in quests.getQuests()) {
             if (max != NO_LIMIT && active >= max) {

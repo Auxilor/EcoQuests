@@ -67,6 +67,7 @@ class FakeStores {
     private val server: QuestServerStore = mockk {
         every { lastResetTime(any()) } answers { lastResets[firstArg()] ?: 0 }
         every { epoch(any()) } answers { serverEpochs[firstArg()] ?: 0 }
+        every { storedEpoch(any()) } answers { serverEpochs[firstArg()] ?: 0 }
         every { markReset(any(), any()) } answers {
             lastResets[firstArg()] = secondArg()
             serverEpochs[firstArg()] = (serverEpochs[firstArg()] ?: 0) + 1

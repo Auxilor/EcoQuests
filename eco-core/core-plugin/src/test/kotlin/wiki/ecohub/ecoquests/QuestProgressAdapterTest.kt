@@ -41,7 +41,7 @@ class QuestProgressAdapterTest {
         api.start(services.player, miner)
         services.fake.completed.keys.forEach { services.fake.completed[it] = true }
 
-        services.progress.checkCompletion(services.player, miner)
+        services.completion.check(services.player, miner)
 
         assertTrue(api.hasCompleted(services.player, miner))
         assertEquals(listOf(miner), api.getCompletedQuests(services.player))

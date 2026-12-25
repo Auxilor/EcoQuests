@@ -5,5 +5,9 @@ interface Tickable {
     /** Ticks between runs. */
     val tickInterval: Long
 
+    /** If it runs off the server's threads, for work that blocks. */
+    val isAsync: Boolean
+        get() = false
+
     fun tick()
 }

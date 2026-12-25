@@ -12,6 +12,10 @@ internal fun CommandBuilder<CommandSender>.startCommand(services: CommandService
         val player = player(0, missingKey = "invalid-player")
         val quest = quest(services, 1)
 
+        if (quest.isGlobal) {
+            fail("cannot-start-global")
+        }
+
         if (services.progress.hasCompleted(player, quest)) {
             fail("cannot-start-completed")
         }

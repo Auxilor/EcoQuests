@@ -33,7 +33,7 @@ class QuestProgressAdapter(
 
     override fun start(player: Player, quest: Quest): Boolean {
         val startable = quests.loaded(quest)
-            ?.takeUnless { progress.hasStarted(player, it) || progress.hasCompleted(player, it) }
+            ?.takeUnless { it.isGlobal || progress.hasStarted(player, it) || progress.hasCompleted(player, it) }
 
         startable?.let { progress.start(player, it) }
 

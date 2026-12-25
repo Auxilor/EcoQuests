@@ -17,7 +17,7 @@ class VisibilityServiceTest {
         for (quest in quests) {
             services.progress.start(player, quest)
             services.rotation.tasksOf(quest).forEach { services.fake.completed[it.keys] = true }
-            services.progress.checkCompletion(player, quest)
+            services.completion.check(player, quest)
         }
     }
 
