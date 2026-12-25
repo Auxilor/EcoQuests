@@ -2,6 +2,7 @@ package wiki.ecohub.ecoquests.libreforge.triggers
 
 import wiki.ecohub.ecoquests.api.event.PlayerTaskExpGainEvent
 import org.bukkit.event.EventHandler
+import org.bukkit.event.EventPriority
 import wiki.ecohub.game.entity.toDispatcher
 import wiki.ecohub.rules.trigger.Trigger
 import wiki.ecohub.rules.trigger.TriggerData
@@ -22,7 +23,8 @@ object TriggerGainTaskXp : Trigger("gain_task_xp") {
         TriggerParameter.VALUE
     )
 
-    @EventHandler
+    /** Late enough that the `quest_xp_multiplier` effect has changed the amount. */
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
     fun handle(event: PlayerTaskExpGainEvent) {
         val player = event.player
 
