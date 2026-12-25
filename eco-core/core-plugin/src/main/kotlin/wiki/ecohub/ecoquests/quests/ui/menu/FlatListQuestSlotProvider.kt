@@ -24,5 +24,6 @@ class FlatListQuestSlotProvider(
         return getQuests(player).filter { it.gui.isEnabled }.getOrNull(index)
     }
 
-    override fun getPages(player: Player, pageSize: Int): Int = getQuests(player).size.floorDiv(pageSize) + 1
+    override fun getPages(player: Player, pageSize: Int): Int =
+        ((getQuests(player).size + pageSize - 1) / pageSize).coerceAtLeast(1)
 }
