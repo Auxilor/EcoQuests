@@ -45,8 +45,15 @@ class TaskProgressService(
         }
     }
 
-    /** Fires [PlayerTaskExpGainEvent], then gives the amount listeners leave, unless one cancels it. */
+    /**
+     * Fires [PlayerTaskExpGainEvent], then gives the amount listeners leave, unless one cancels it.
+     * Does nothing when [player] has not started the quest of [task].
+     */
     fun gainExperience(player: Player, task: QuestTask, amount: Double) {
+        if (!progress.hasStarted(player, task.quest)) {
+            return
+        }
+
         val event = PlayerTaskExpGainEvent(player, task.template, task.quest, amount)
 
         if (events.dispatch(event)) {
@@ -54,9 +61,12 @@ class TaskProgressService(
         }
     }
 
-    /** Gives [amount] XP with no event, completing [task] once it reaches its requirement. */
+    /**
+     * Gives [amount] XP with no event, completing [task] once it reaches its requirement. Does nothing
+     * when [player] has not started its quest.
+     */
     fun giveExperience(player: Player, task: QuestTask, amount: Double) {
-        if (isCompleted(player, task)) {
+        if (!progress.hasStarted(player, task.quest) || isCompleted(player, task)) {
             return
         }
 

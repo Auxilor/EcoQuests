@@ -19,6 +19,10 @@ internal fun CommandBuilder<CommandSender>.addExpCommand(services: CommandServic
         val value = args.getOrNull(TASK_ARGS)?.toDoubleOrNull()?.takeIf { it.isFinite() && it > 0.0 }
             ?: fail("invalid-exp-value")
 
+        if (!services.progress.hasStarted(player, quest)) {
+            fail("quest-not-started")
+        }
+
         player.runOwned(plugin) {
             services.taskState.taskProgress.gainExperience(player, task, value)
 

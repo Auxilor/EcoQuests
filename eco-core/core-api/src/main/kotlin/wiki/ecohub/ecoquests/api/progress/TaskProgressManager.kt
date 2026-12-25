@@ -28,7 +28,7 @@ interface TaskProgressManager {
 
     /**
      * Gives XP as `/ecoquests addexp` does: fires the XP gain event, then the task and quest
-     * complete events when they complete.
+     * complete events when they complete. Gives nothing when the player has not started [quest].
      *
      * @return False when [quest] does not use [task] now.
      */

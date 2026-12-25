@@ -94,4 +94,14 @@ class TaskProgressServiceTest {
 
         assertEquals(0.0, services.taskProgress.experience(services.player, task))
     }
+
+    @Test
+    fun `no gain before start`() {
+        val services = TestServices(miner)
+        val task = services.rotation.tasksOf(miner).single()
+
+        services.taskProgress.gainExperience(services.player, task, 25.0)
+
+        assertTrue(services.events.fired.isEmpty())
+    }
 }
