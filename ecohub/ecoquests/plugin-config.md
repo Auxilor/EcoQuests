@@ -12,8 +12,6 @@ Changing `use-local-storage` switches where player data is stored. Restart the s
 ## Default config.yml
 
 ```yaml
-# Even if eco is set up to use a database, you can force EcoQuests
-# to save to local storage to disable cross-server sync.
 use-local-storage: false
 
 # Worlds that EcoQuests should be disabled in.
@@ -29,7 +27,6 @@ max-active-quests: -1
 gui:
   title: "Quest Book (Page %page%/%max_page%)" # Title of the /quests GUI. Supports %page% and %max_page% placeholders.
 
-  rows: 6 # Number of rows in the GUI.
 
   # If true, players can left-click a quest icon in this GUI to start that quest.
   click-to-start: true
@@ -38,7 +35,6 @@ gui:
   # %category% is the name of the category.
   category-title: "%category% Quests (Page %page%/%max_page%)"
 
-  # The mask fills empty GUI slots using a list of materials and a pattern.
   mask:
     # Each pattern line is one GUI row and must be 9 long; the row count
     # must match rows above. 0 is empty, 1 is the first material, 2 the
@@ -79,16 +75,24 @@ gui:
       column: 8
 
   prev-page: # Previous-page button.
-    item: arrow name:"&fPrevious Page"
-    item-inactive: gray_dye name:"&7Previous Page"
+    item:
+      active: arrow
+      inactive: gray_dye
+    name:
+      active: "&fPrevious Page"
+      inactive: "&7Previous Page"
     location:
       row: 6
       column: 4
     locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
 
   next-page: # Next-page button.
-    item: arrow name:"&fNext Page"
-    item-inactive: gray_dye name:"&7Next Page"
+    item:
+      active: arrow
+      inactive: gray_dye
+    name:
+      active: "&fNext Page"
+      inactive: "&7Next Page"
     location:
       row: 6
       column: 6
@@ -111,7 +115,8 @@ gui:
   # The button that goes back to the category GUI. Only shown in a category's quests GUI
   # when categories-gui is enabled.
   back:
-    item: arrow name:"&fBack"
+    item: arrow
+    name: "&fBack"
     location:
       row: 6
       column: 1
@@ -128,9 +133,17 @@ categories-gui:
 
   title: "Quest Categories"
 
-  rows: 6
-
   mask: # Same format as gui.mask.
+    # The way the mask works is by having a list of materials
+    # And then a pattern to use those materials.
+
+    # The pattern is the rows in the GUI
+    # Each line must be 9 long, and the number of lines sets the number of rows in the GUI (1 to 6)
+    # A zero represents nothing
+    # A 1 represents the first material
+    # A 2 represents the second material
+    # And so on, you can add up to 9.
+
     materials:
       - gray_stained_glass_pane
       - black_stained_glass_pane
@@ -177,7 +190,7 @@ categories-gui:
     location:
       row: 1
       column: 5
-    locations: [ ]
+    locations: [ ] # Optional list of row/column slots; if set, the button shows in each of them instead of row/column
 
   close: # Close button.
     item: barrier
@@ -185,7 +198,7 @@ categories-gui:
     location:
       row: 6
       column: 5
-    locations: [ ]
+    locations: [ ] # Optional list of row/column slots; if set, the button shows in each of them instead of row/column
 
   # The button that opens the quests with no category. Shown only when such quests exist,
   # unless enabled is set here.
@@ -199,15 +212,13 @@ categories-gui:
     location:
       row: 6
       column: 9
-    locations: [ ]
+    locations: [ ] # Optional list of row/column slots; if set, the button shows in each of them instead of row/column
 
   # Custom GUI slots. See here for a how-to: https://hub.auxilor.io/wiki/eco/pages
   custom-slots: [ ]
 
 completed-gui: # The GUI listing quests the player has finished.
   title: "Completed Quests (Page %page%/%max_page%)" # Title of the completed-quests GUI. Supports %page% and %max_page% placeholders.
-
-  rows: 6 # Number of rows in the GUI.
 
   # Fills empty slots. Same materials-and-pattern rules as above.
   mask:
@@ -231,16 +242,24 @@ completed-gui: # The GUI listing quests the player has finished.
       column: 8
 
   prev-page: # Previous-page button.
-    item: arrow name:"&fPrevious Page"
-    item-inactive: gray_dye name:"&7Previous Page"
+    item:
+      active: arrow
+      inactive: gray_dye
+    name:
+      active: "&fPrevious Page"
+      inactive: "&7Previous Page"
     location:
       row: 6
       column: 4
     locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
 
   next-page: # Next-page button.
-    item: arrow name:"&fNext Page"
-    item-inactive: gray_dye name:"&7Next Page"
+    item:
+      active: arrow
+      inactive: gray_dye
+    name:
+      active: "&fNext Page"
+      inactive: "&7Next Page"
     location:
       row: 6
       column: 6
@@ -253,7 +272,8 @@ completed-gui: # The GUI listing quests the player has finished.
     volume: 1.0
 
   back: # Button returning to the main quest book.
-    item: arrow name:"&fBack"
+    item: arrow
+    name: "&fBack"
     location:
       row: 6
       column: 1
@@ -267,36 +287,54 @@ tasks: # How a task line renders inside a quest icon.
   not-completed: "&c&l❌ &r&f%description%" # Line shown when a task is not done.
 
   # Ways to tell the player when they gain XP in a task. Every part is off by default.
-  # A quest or a task can override any key in its own gain-xp section. The task wins.
+  # A quest can override any key here in its own gain-xp section, and a task in its own
+  # gain-xp section. The task's setting wins over the quest's.
   # Players can turn these off for themselves with /quests toggleprogress.
-  # Placeholders: %quest%, %task%, %xp%, %required_xp%, %gained_xp%, %percentage_progress%.
+  # Placeholders:
+  # %quest% - The name of the quest
+  # %task% - The description of the task
+  # %xp% - The XP the player has in the task
+  # %required_xp% - The XP required to complete the task
+  # %gained_xp% - The XP gained since the last 3 second pause in gains
+  # %percentage_progress% - The progress through the task, as a percentage
   gain-xp:
     message:
-      enabled: false # Send a chat message.
+      enabled: false
       message:
         - "&fProgress in &e%quest%&f: %task% &e+%gained_xp%"
     action-bar:
-      enabled: false # Show an action bar.
+      enabled: false
       message: "&e%quest% &8| &f%task% &8| &e+%gained_xp%"
     title:
-      enabled: false # Show an on-screen title.
-      fade-in: 0.1 # Seconds.
-      stay: 1 # Seconds.
-      fade-out: 0.4 # Seconds.
+      enabled: false
+
+      # Durations are in seconds
+      fade-in: 0.1
+      stay: 1
+      fade-out: 0.4
+
       title: ""
       subtitle: "&f%task% &e+%gained_xp%"
     boss-bar:
-      enabled: false # Show a boss bar filled to the task progress.
+      enabled: false
       format: "&e%quest% &8| &f%task%"
-      color: yellow # A Bukkit BarColor.
-      style: solid # A Bukkit BarStyle.
-      duration: 2500 # Milliseconds the bar stays after the last XP gain.
+      # The color of the boss bar (from https://hub.spigotmc.org/javadocs/spigot/org/bukkit/boss/BarColor.html)
+      color: yellow
+      # The style of the boss bar (from https://hub.spigotmc.org/javadocs/spigot/org/bukkit/boss/BarStyle.html)
+      style: solid
+      # How long the boss bar should last after the last XP gain (in milliseconds)
+      duration: 2500
     sound:
-      enabled: false # Play the sound.
-      sound: entity_experience_orb_pickup # Sound to play.
-      pitch: 2 # Between 0.5 and 2.
-      volume: 0.1 # Volume.
-      category: player # Sound category.
+      # If a sound should be played
+      enabled: false
+      # The sound that should be played
+      sound: entity_experience_orb_pickup
+      # Pitch between 0.5 and 2
+      pitch: 2
+      # The volume
+      volume: 0.1
+      # The category
+      category: player
 
 quests:
   icon: # How each quest renders in the GUI.
@@ -339,6 +377,7 @@ quests:
       fade-in: 0.5 # Seconds.
       stay: 4 # Seconds.
       fade-out: 0.5 # Seconds.
+
       title: "&#eacda3&lQuest Complete!"
       subtitle: "&f%quest%"
     sound:
@@ -363,6 +402,7 @@ quests:
       fade-in: 0.5 # Seconds.
       stay: 4 # Seconds.
       fade-out: 0.5 # Seconds.
+
       title: "&#eacda3&lNew Quest!"
       subtitle: "&f%quest%"
     sound:
