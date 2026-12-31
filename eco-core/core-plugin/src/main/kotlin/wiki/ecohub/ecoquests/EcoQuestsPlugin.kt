@@ -1,7 +1,12 @@
 package wiki.ecohub.ecoquests
 
+import org.bukkit.entity.Player
+import org.bukkit.event.Listener
+import org.bukkit.plugin.ServicePriority
+import wiki.ecohub.config.category.NativeConfigCategory
+import wiki.ecohub.core.command.EcoCommand
+import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.ecoquests.api.EcoQuestsApi
-import wiki.ecohub.ecoquests.api.category.QuestCategory as QuestCategoryApi
 import wiki.ecohub.ecoquests.categories.integration.CategoryLoader
 import wiki.ecohub.ecoquests.categories.integration.CategoryPlaceholders
 import wiki.ecohub.ecoquests.categories.service.CategoryService
@@ -23,6 +28,7 @@ import wiki.ecohub.ecoquests.core.persistence.QuestDataKeys
 import wiki.ecohub.ecoquests.core.placeholders.PlaceholderRegistrar
 import wiki.ecohub.ecoquests.core.registry.CategoryOptions
 import wiki.ecohub.ecoquests.core.registry.ConfigDrivenRegistry
+import wiki.ecohub.ecoquests.effectssystem.EffectsSystemRegistrations
 import wiki.ecohub.ecoquests.global.integration.GlobalQuestUpdates
 import wiki.ecohub.ecoquests.global.integration.GlobalSyncTick
 import wiki.ecohub.ecoquests.global.service.GlobalContributions
@@ -33,7 +39,6 @@ import wiki.ecohub.ecoquests.global.service.GlobalServers
 import wiki.ecohub.ecoquests.global.service.GlobalShares
 import wiki.ecohub.ecoquests.global.service.GlobalSync
 import wiki.ecohub.ecoquests.global.service.GlobalTasks
-import wiki.ecohub.ecoquests.libreforge.LibreforgeRegistrations
 import wiki.ecohub.ecoquests.quests.integration.AutoStartTick
 import wiki.ecohub.ecoquests.quests.integration.LimitListener
 import wiki.ecohub.ecoquests.quests.integration.LuckPermsIntegration
@@ -72,22 +77,17 @@ import wiki.ecohub.ecoquests.tasks.TaskGainXpServices
 import wiki.ecohub.ecoquests.tasks.integration.TaskLoader
 import wiki.ecohub.ecoquests.tasks.service.TaskService
 import wiki.ecohub.ecoquests.tasks.service.TaskTemplate
-import wiki.ecohub.provider.IntegrationInfo
-import java.time.Clock
-import org.bukkit.entity.Player
-import org.bukkit.event.Listener
-import org.bukkit.plugin.ServicePriority
-import wiki.ecohub.config.category.NativeConfigCategory
-import wiki.ecohub.core.command.EcoCommand
-import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.game.entity.player.PlayerToggle
 import wiki.ecohub.game.entity.toDispatcher
 import wiki.ecohub.math.evaluateExpression
 import wiki.ecohub.provider.ExternalProviderLoader
+import wiki.ecohub.provider.IntegrationInfo
 import wiki.ecohub.provider.metrics.EcoMetricsChart
 import wiki.ecohub.rules.counter.Accumulator
 import wiki.ecohub.rules.holder.EmptyProvidedHolder
 import wiki.ecohub.ui.placeholder.placeholderContext
+import java.time.Clock
+import wiki.ecohub.ecoquests.api.category.QuestCategory as QuestCategoryApi
 
 /** Composition root: wiring only. */
 class EcoQuestsPlugin : EcoPlugin() {
@@ -237,7 +237,14 @@ class EcoQuestsPlugin : EcoPlugin() {
     )
 
     override fun handleEnable() {
-        LibreforgeRegistrations(quests, questCategories, progress, categoryProgress, rotation, taskProgress).register()
+        EffectsSystemRegistrations(
+            quests,
+            questCategories,
+            progress,
+            categoryProgress,
+            rotation,
+            taskProgress
+        ).register()
 
         server.servicesManager.register(
             EcoQuestsApi::class.java,

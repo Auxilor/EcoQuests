@@ -1,13 +1,13 @@
-package wiki.ecohub.ecoquests.libreforge.conditions
+package wiki.ecohub.ecoquests.effectssystem.conditions
 
-import wiki.ecohub.ecoquests.quests.service.QuestService
-import wiki.ecohub.ecoquests.quests.service.TaskProgressService
-import wiki.ecohub.ecoquests.quests.service.TaskRotationService
 import org.bukkit.entity.Player
 import wiki.ecohub.config.ArgType
 import wiki.ecohub.config.Config
 import wiki.ecohub.config.arguments
 import wiki.ecohub.core.registry.NoCompileData
+import wiki.ecohub.ecoquests.quests.service.QuestService
+import wiki.ecohub.ecoquests.quests.service.TaskProgressService
+import wiki.ecohub.ecoquests.quests.service.TaskRotationService
 import wiki.ecohub.rules.condition.Condition
 import wiki.ecohub.rules.holder.Dispatcher
 import wiki.ecohub.rules.holder.ProvidedHolder

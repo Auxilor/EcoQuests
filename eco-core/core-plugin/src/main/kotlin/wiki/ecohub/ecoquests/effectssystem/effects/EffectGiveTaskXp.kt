@@ -1,13 +1,13 @@
-package wiki.ecohub.ecoquests.libreforge.effects
+package wiki.ecohub.ecoquests.effectssystem.effects
 
-import wiki.ecohub.ecoquests.quests.service.QuestService
-import wiki.ecohub.ecoquests.quests.service.TaskProgressService
-import wiki.ecohub.ecoquests.quests.service.TaskRotationService
 import wiki.ecohub.config.ArgType
 import wiki.ecohub.config.Config
 import wiki.ecohub.config.arguments
 import wiki.ecohub.config.section.getDoubleFromExpression
 import wiki.ecohub.core.registry.NoCompileData
+import wiki.ecohub.ecoquests.quests.service.QuestService
+import wiki.ecohub.ecoquests.quests.service.TaskProgressService
+import wiki.ecohub.ecoquests.quests.service.TaskRotationService
 import wiki.ecohub.rules.effect.Effect
 import wiki.ecohub.rules.trigger.TriggerData
 import wiki.ecohub.rules.trigger.TriggerParameter
