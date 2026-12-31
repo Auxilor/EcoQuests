@@ -72,6 +72,7 @@ import wiki.ecohub.ecoquests.tasks.TaskGainXpServices
 import wiki.ecohub.ecoquests.tasks.integration.TaskLoader
 import wiki.ecohub.ecoquests.tasks.service.TaskService
 import wiki.ecohub.ecoquests.tasks.service.TaskTemplate
+import wiki.ecohub.provider.IntegrationInfo
 import java.time.Clock
 import org.bukkit.entity.Player
 import org.bukkit.event.Listener
@@ -296,6 +297,7 @@ class EcoQuestsPlugin : EcoPlugin() {
     )
 
     override fun getExternalProviderLoaders(): List<ExternalProviderLoader> = listOf(
+        @IntegrationInfo(description = "EcoQuests quest limits by permission")
         ExternalProviderLoader("LuckPerms") { LuckPermsIntegration(limits) }
     )
 
