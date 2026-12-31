@@ -122,7 +122,7 @@ gui:
       column: 1
     locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
 
-  # Custom GUI slots. See here for a how-to: https://hub.auxilor.io/wiki/eco/pages
+  # Custom GUI slots. See here for a how-to: https://ecohub.wiki/wiki/eco/pages
   custom-slots: [ ]
 
 # The GUI that lists quest categories. When enabled, /quests opens this GUI first,
@@ -214,7 +214,7 @@ categories-gui:
       column: 9
     locations: [ ] # Optional list of row/column slots; if set, the button shows in each of them instead of row/column
 
-  # Custom GUI slots. See here for a how-to: https://hub.auxilor.io/wiki/eco/pages
+  # Custom GUI slots. See here for a how-to: https://ecohub.wiki/wiki/eco/pages
   custom-slots: [ ]
 
 completed-gui: # The GUI listing quests the player has finished.
@@ -279,7 +279,7 @@ completed-gui: # The GUI listing quests the player has finished.
       column: 1
     locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
 
-  # Custom GUI slots. See here for a how-to: https://hub.auxilor.io/wiki/eco/pages
+  # Custom GUI slots. See here for a how-to: https://ecohub.wiki/wiki/eco/pages
   custom-slots: [ ]
 
 tasks: # How a task line renders inside a quest icon.
@@ -418,6 +418,6 @@ quests:
 ## Where to go next
 
 - **Make a quest:** [How to make a quest](how-to-make-a-quest) covers the per-quest config files.
-- **GUI item references:** the `item` fields use the [Item Lookup System](https://hub.auxilor.io/wiki/eco/the-item-lookup-system-the-item-lookup-system).
-- **Custom GUI slots:** read the [custom GUI slots how-to](https://hub.auxilor.io/wiki/eco/pages).
+- **GUI item references:** the `item` fields use the [Item Lookup System](https://ecohub.wiki/wiki/eco/the-item-lookup-system-the-item-lookup-system).
+- **Custom GUI slots:** read the [custom GUI slots how-to](https://ecohub.wiki/wiki/eco/pages).
 

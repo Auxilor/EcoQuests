@@ -23,7 +23,7 @@ gui:
   always: false # If the quest should always be in the GUI, even if it's not started
   hide-locked: false # With always, hide the quest until its start-conditions are met
   show-completed: false # If the quest should stay in this slot after completion (instead of only showing in the completed-quests GUI)
-  # The item to show in the GUI, read https://hub.auxilor.io/wiki/eco/the-item-lookup-system-the-item-lookup-system
+  # The item to show in the GUI, read https://ecohub.wiki/wiki/eco/the-item-lookup-system-the-item-lookup-system
   item:
     default: paper
     # Optional. The item to show once the quest is started, or completed. Both fall back to default.
@@ -74,19 +74,19 @@ reward-messages:
   - " &8» &r&f+2 %ecoskills_defense_name%"
 
 # A list of effects to run when the quest is completed.
-# Read https://hub.auxilor.io/wiki/libreforge/configuring-an-effect
+# Read https://ecohub.wiki/wiki/eco/configuring-an-effect
 rewards: [ ]
 
 # If the player should be told when they have started the quest.
 announce-start: false
 
 # A list of effects to run when the quest is started.
-# Read https://hub.auxilor.io/wiki/libreforge/configuring-an-effect
+# Read https://ecohub.wiki/wiki/eco/configuring-an-effect
 start-effects: [ ]
 
 # A list of conditions required to start the quest.
 # The quest will be automatically started when these conditions are met.
-# Read https://hub.auxilor.io/wiki/libreforge/configuring-a-condition
+# Read https://ecohub.wiki/wiki/eco/configuring-a-condition
 # If gui.always is true, then not-met-lines will show up on the GUI icon!
 start-conditions: [ ]
 

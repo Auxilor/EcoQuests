@@ -9,7 +9,7 @@ name: "Easy"
 # Options for the category GUI (categories-gui in config.yml)
 gui:
   enabled: true # If the category should be shown in the category GUI
-  # The item to show in the category GUI, read https://hub.auxilor.io/wiki/eco/the-item-lookup-system-the-item-lookup-system
+  # The item to show in the category GUI, read https://ecohub.wiki/wiki/eco/the-item-lookup-system-the-item-lookup-system
   item: lime_dye
   # Optional. The item to show once the player has started any quest in the category,
   # or completed all of them. Both fall back to item.
@@ -28,5 +28,5 @@ gui:
 # A list of effects to run when the player completes this category
 # (i.e. all quests assigned to this category are completed).
 # This fires every time the category is completed, including after a reset.
-# Read https://hub.auxilor.io/wiki/libreforge/configuring-an-effect
+# Read https://ecohub.wiki/wiki/eco/configuring-an-effect
 effects: []
