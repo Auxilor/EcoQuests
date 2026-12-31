@@ -82,8 +82,8 @@ Each category's icon uses its `gui.item`, with `gui.lore` lines above the shared
 :::danger Effects are their own system
 Effects and conditions are configured by the shared libreforge system, not by EcoQuests:
 
-- [Configuring an Effect](https://hub.auxilor.io/wiki/libreforge/configuring-an-effect)
-- [Configuring an Effect Chain](https://hub.auxilor.io/wiki/libreforge/configuring-a-chain)
+- [Configuring an Effect](https://ecohub.wiki/wiki/eco/configuring-an-effect)
+- [Configuring an Effect Chain](https://ecohub.wiki/wiki/eco/configuring-a-chain)
 :::
 
 ## Internal placeholders
