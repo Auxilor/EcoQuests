@@ -80,7 +80,7 @@ Each category's icon uses its `gui.item`, with `gui.lore` lines above the shared
 `effects` run when the player completes every quest in the category. They run every time the category is completed, so if a resettable quest resets and the player completes it again, they run again.
 
 :::danger Effects are their own system
-Effects and conditions are configured by the shared libreforge system, not by EcoQuests:
+Effects and conditions are configured by the shared effects system, not by EcoQuests:
 
 - [Configuring an Effect](https://ecohub.wiki/wiki/eco/configuring-an-effect)
 - [Configuring an Effect Chain](https://ecohub.wiki/wiki/eco/configuring-a-chain)

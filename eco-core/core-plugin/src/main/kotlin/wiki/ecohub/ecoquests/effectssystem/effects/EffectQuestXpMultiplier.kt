@@ -1,9 +1,9 @@
-package wiki.ecohub.ecoquests.libreforge.effects
+package wiki.ecohub.ecoquests.effectssystem.effects
 
+import org.bukkit.event.EventHandler
 import wiki.ecohub.ecoquests.api.event.PlayerTaskExpGainEvent
 import wiki.ecohub.ecoquests.quests.service.Quest
 import wiki.ecohub.ecoquests.quests.service.QuestService
-import org.bukkit.event.EventHandler
 import wiki.ecohub.game.entity.toDispatcher
 import wiki.ecohub.rules.effect.MultiMultiplierEffect
 

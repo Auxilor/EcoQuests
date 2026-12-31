@@ -1,14 +1,14 @@
-package wiki.ecohub.ecoquests.libreforge.triggers
+package wiki.ecohub.ecoquests.effectssystem.triggers
 
-import wiki.ecohub.ecoquests.api.event.PlayerCategoryCompleteEvent
 import org.bukkit.event.EventHandler
+import wiki.ecohub.ecoquests.api.event.PlayerQuestCompleteEvent
 import wiki.ecohub.game.entity.toDispatcher
 import wiki.ecohub.rules.trigger.Trigger
 import wiki.ecohub.rules.trigger.TriggerData
 import wiki.ecohub.rules.trigger.TriggerParameter
 
-object TriggerCompleteCategory : Trigger("complete_category") {
-    override val description = "Fires when the player completes a category."
+object TriggerCompleteQuest : Trigger("complete_quest") {
+    override val description = "Fires when the player completes a quest."
 
     override val categories = setOf("player")
 
@@ -18,7 +18,7 @@ object TriggerCompleteCategory : Trigger("complete_category") {
     )
 
     @EventHandler
-    fun handle(event: PlayerCategoryCompleteEvent) {
+    fun handle(event: PlayerQuestCompleteEvent) {
         val player = event.player
 
         this.dispatch(

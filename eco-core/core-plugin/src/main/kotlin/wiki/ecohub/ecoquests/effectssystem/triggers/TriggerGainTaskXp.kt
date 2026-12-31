@@ -1,8 +1,8 @@
-package wiki.ecohub.ecoquests.libreforge.triggers
+package wiki.ecohub.ecoquests.effectssystem.triggers
 
-import wiki.ecohub.ecoquests.api.event.PlayerTaskExpGainEvent
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
+import wiki.ecohub.ecoquests.api.event.PlayerTaskExpGainEvent
 import wiki.ecohub.game.entity.toDispatcher
 import wiki.ecohub.rules.trigger.Trigger
 import wiki.ecohub.rules.trigger.TriggerData
